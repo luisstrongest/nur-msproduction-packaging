@@ -25,6 +25,15 @@
         <pact.version>4.6.21</pact.version>
         <!-- 2024.0.x es la linea de Spring Cloud compatible con Spring Boot 3.4 -->
         <spring-cloud.version>2024.0.1</spring-cloud.version>
+        <spotless.version>2.44.4</spotless.version>
+
+        <!-- SonarCloud (analisis desde GitHub Actions: ver .github/workflows/ci.yml).
+             El token NO va aqui: llega por la variable de entorno SONAR_TOKEN. -->
+        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
+        <sonar.organization>luisstrongest</sonar.organization>
+        <sonar.projectKey>luisstrongest_nur-msproduction-packaging</sonar.projectKey>
+        <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+        <sonar.coverage.exclusions>**/ProduccionApplication.java,**/infrastructure/config/**</sonar.coverage.exclusions>
     </properties>
 
     <dependencies>
@@ -156,6 +165,39 @@
                     <excludes>
                         <exclude>**/*IT.java</exclude>
                     </excludes>
+                </configuration>
+            </plugin>
+
+            <!-- ================================================================
+                 Spotless: linting / formateo del codigo Java (el equivalente
+                 de `dotnet format` del taller de CI).
+
+                   ./mvnw spotless:check   -> falla si algun archivo no cumple
+                   ./mvnw spotless:apply   -> corrige el formato en el sitio
+
+                 Lo ejecuta Husky + lint-staged antes de cada commit sobre los
+                 .java preparados, y el pipeline de CI como primer gate.
+                 Palantir Java Format: estilo Google con sangria de 4 espacios,
+                 el mismo que ya usaba el codigo.
+                 ================================================================ -->
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>${spotless.version}</version>
+                <configuration>
+                    <java>
+                        <includes>
+                            <include>src/main/java/**/*.java</include>
+                            <include>src/test/java/**/*.java</include>
+                        </includes>
+                        <palantirJavaFormat>
+                            <style>PALANTIR</style>
+                            <formatJavadoc>false</formatJavadoc>
+                        </palantirJavaFormat>
+                        <removeUnusedImports/>
+                        <trimTrailingWhitespace/>
+                        <endWithNewline/>
+                    </java>
                 </configuration>
             </plugin>
 

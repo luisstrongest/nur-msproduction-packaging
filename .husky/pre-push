@@ -1,0 +1,2 @@
+# Antes de subir: suite unitaria + umbral de cobertura (JaCoCo), el mismo gate que CI.
+cd ms-production-packaging && ./mvnw -q -B verify
