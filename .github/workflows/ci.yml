@@ -1,0 +1,112 @@
+# =============================================================================
+# Pipeline de Continuous Integration del microservicio BC4 (ms-production-packaging).
+#
+# Es el mismo ciclo del taller de CI (repo del docente: .NET -> aqui Java/Maven):
+#
+#   1. Lint / formato   ./mvnw spotless:check      (dotnet format)
+#   2. Compilacion      ./mvnw compile              (dotnet build)
+#   3. Tests unitarios  ./mvnw verify  + JaCoCo     (dotnet test + XPlat Code Coverage)
+#   4. Integracion      perfil 'integration'        (Inventory.IntTests, sin coverage)
+#   5. SonarCloud       sonar-maven-plugin          (dotnet sonarscanner begin/end)
+#
+# Localmente, Husky + lint-staged ya fuerzan el paso 1 antes de cada commit y el
+# paso 3 antes de cada push; este pipeline lo repite sobre una maquina limpia.
+#
+# SonarCloud necesita el secreto SONAR_TOKEN (Settings > Secrets and variables >
+# Actions) y el "Automatic Analysis" del proyecto DESACTIVADO en sonarcloud.io.
+# =============================================================================
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  build:
+    name: Lint, build, tests y SonarCloud
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: ms-production-packaging
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Historial completo: SonarCloud lo usa para el blame y el "new code".
+          fetch-depth: 0
+
+      - name: Configurar JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Cache de paquetes de SonarCloud
+        uses: actions/cache@v4
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: ${{ runner.os }}-sonar
+
+      - name: Permisos del wrapper de Maven
+        run: chmod +x mvnw
+
+      # 1. El mismo analisis que corre Husky en el pre-commit, sobre TODO el codigo.
+      - name: Lint / formato (Spotless)
+        run: ./mvnw -B spotless:check
+
+      # 2 y 3. compile -> test (surefire, *Test.java) -> jacoco:report -> jacoco:check
+      - name: Compilacion + tests unitarios + umbral de cobertura
+        run: ./mvnw -B verify
+
+      # 4. Los flujos de negocio de punta a punta (H2, perfil 'it'). Siguen siendo un
+      #    gate del build pero quedan fuera del reporte de cobertura.
+      - name: Tests de integracion (flujos en Java)
+        run: ./mvnw -B -Pintegration test-compile failsafe:integration-test failsafe:verify
+
+      # 5. Usa las clases compiladas y el jacoco.xml de los pasos anteriores.
+      - name: Analisis SonarCloud
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -z "$SONAR_TOKEN" ]; then
+            echo "::warning::Falta el secreto SONAR_TOKEN: se omite el analisis de SonarCloud."
+            exit 0
+          fi
+          ./mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar \
+            -Dsonar.qualitygate.wait=true
+
+      - name: Resumen de cobertura
+        if: always()
+        run: |
+          CSV=target/site/jacoco/jacoco.csv
+          if [ -f "$CSV" ]; then
+            {
+              echo "## Cobertura (JaCoCo)"
+              echo ""
+              awk -F, 'NR>1 {lm+=$8; lc+=$9; bm+=$6; bc+=$7}
+                       END {printf "| Metrica | Cobertura |\n|---|---|\n| Lineas | %.1f %% (%d/%d) |\n| Ramas | %.1f %% (%d/%d) |\n",
+                                   100*lc/(lm+lc), lc, lm+lc, 100*bc/(bm+bc), bc, bm+bc}' "$CSV"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Publicar reportes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reportes-ci
+          path: |
+            ms-production-packaging/target/site/jacoco/
+            ms-production-packaging/target/surefire-reports/
+            ms-production-packaging/target/failsafe-reports/
+          if-no-files-found: warn
+          retention-days: 7
