@@ -12,3 +12,7 @@ target/
 
 # Dependencias de Node (Husky, lint-staged, commitlint)
 node_modules/
+
+# Volcados de la JVM si se cae
+hs_err_pid*.log
+replay_pid*.log
