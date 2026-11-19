@@ -71,8 +71,18 @@ escritor. El gate decide: exit 0 o no se acepta.
 - Prohibido: editar el pacto, `git push`, `git reset --hard`, `rm -rf`, `mvn deploy`,
   `docker system prune`, leer `.env`.
 
+## Continuous Integration
+
+- Antes de cada commit/push se carga la skill `ci-quality-gate`.
+- Husky + lint-staged: `pre-commit` formatea con Spotless los `.java` preparados,
+  `commit-msg` exige Conventional Commits con alcance, `pre-push` corre `./mvnw verify`.
+- GitHub Actions `CI` (`.github/workflows/ci.yml`): `spotless:check` → `verify` →
+  flujos de integracion → SonarCloud con quality gate.
+- Nunca `--no-verify` ni `HUSKY=0`. Detalle: `docs/continuous-integration.md`.
+
 ## Documentación
 
 - `docs/pruebas-unitarias.md`, `docs/pruebas-integracion.md`, `docs/pruebas-contrato.md`
 - `docs/entorno-pruebas-ai.md` — el entorno de generación asistida por IA
 - `docs/proyecto-final-testing.md` — la entrega del Proyecto Final: requisito → evidencia
+- `docs/continuous-integration.md` — Husky, lint-staged, GitHub Actions y SonarCloud
