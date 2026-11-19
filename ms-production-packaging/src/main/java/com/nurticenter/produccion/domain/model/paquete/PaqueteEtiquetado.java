@@ -1,7 +1,6 @@
 package com.nurticenter.produccion.domain.model.paquete;
 
 import com.nurticenter.produccion.domain.event.PaqueteListo;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,9 +22,9 @@ public class PaqueteEtiquetado {
     private final PaqueteId id;
 
     // -- Referencias externas (solo IDs - no objetos de otros BC) -------------------
-    private final PacienteId pacienteId;   // ref. opaca a BC1
-    private final String ordenId;          // ref. opaca a OrdenDeProduccion
-    private final DestinoEntrega destino;  // null si el paquete se creo a mano
+    private final PacienteId pacienteId; // ref. opaca a BC1
+    private final String ordenId; // ref. opaca a OrdenDeProduccion
+    private final DestinoEntrega destino; // null si el paquete se creo a mano
 
     // -- Atributos -------------------------------------------------------------------
     private Etiqueta etiqueta;
@@ -36,13 +35,13 @@ public class PaqueteEtiquetado {
 
     // -- Constructor privado ----------------------------------------------------------
     private PaqueteEtiquetado(PaqueteId id, PacienteId pacienteId, String ordenId, DestinoEntrega destino) {
-        this.id         = id;
+        this.id = id;
         this.pacienteId = pacienteId;
-        this.ordenId    = ordenId;
-        this.destino    = destino;
-        this.estado     = EstadoPaquete.ENVASADO_PENDIENTE;
-        this.etiqueta   = null;
-        this.eventos    = new ArrayList<>();
+        this.ordenId = ordenId;
+        this.destino = destino;
+        this.estado = EstadoPaquete.ENVASADO_PENDIENTE;
+        this.etiqueta = null;
+        this.eventos = new ArrayList<>();
     }
 
     // -- Factory Method -----------------------------------------------------------------
@@ -64,8 +63,7 @@ public class PaqueteEtiquetado {
      * guarda el destino (dia del calendario, suscripcion, direccion, porciones) que
      * BC5 necesita y que viaja en PaqueteListo.
      */
-    public static PaqueteEtiquetado crearParaEntrega(PacienteId pacienteId, String ordenId,
-                                                     DestinoEntrega destino) {
+    public static PaqueteEtiquetado crearParaEntrega(PacienteId pacienteId, String ordenId, DestinoEntrega destino) {
         Objects.requireNonNull(destino, "El destino de la entrega es obligatorio.");
         return new PaqueteEtiquetado(PaqueteId.nuevo(), pacienteId, ordenId, destino);
     }
@@ -74,17 +72,21 @@ public class PaqueteEtiquetado {
      * Reconstruye un PaqueteEtiquetado desde persistencia, preservando su estado y etiqueta.
      * NO emite eventos. Uso exclusivo de los adaptadores de infraestructura.
      */
-    public static PaqueteEtiquetado reconstituir(PaqueteId id, PacienteId pacienteId, String ordenId,
-                                                 EstadoPaquete estado, Etiqueta etiqueta) {
+    public static PaqueteEtiquetado reconstituir(
+            PaqueteId id, PacienteId pacienteId, String ordenId, EstadoPaquete estado, Etiqueta etiqueta) {
         return reconstituir(id, pacienteId, ordenId, estado, etiqueta, null);
     }
 
     /** Igual que el anterior, preservando el destino de la entrega (puede ser null). */
-    public static PaqueteEtiquetado reconstituir(PaqueteId id, PacienteId pacienteId, String ordenId,
-                                                 EstadoPaquete estado, Etiqueta etiqueta,
-                                                 DestinoEntrega destino) {
+    public static PaqueteEtiquetado reconstituir(
+            PaqueteId id,
+            PacienteId pacienteId,
+            String ordenId,
+            EstadoPaquete estado,
+            Etiqueta etiqueta,
+            DestinoEntrega destino) {
         PaqueteEtiquetado paquete = new PaqueteEtiquetado(id, pacienteId, ordenId, destino);
-        paquete.estado   = estado;
+        paquete.estado = estado;
         paquete.etiqueta = etiqueta;
         return paquete;
     }
@@ -97,9 +99,7 @@ public class PaqueteEtiquetado {
      */
     public void registrarEnvasado() {
         if (this.estado != EstadoPaquete.ENVASADO_PENDIENTE) {
-            throw new TransicionEstadoInvalidaException(
-                    "El paquete ya fue envasado. Estado actual: " + this.estado
-            );
+            throw new TransicionEstadoInvalidaException("El paquete ya fue envasado. Estado actual: " + this.estado);
         }
         this.estado = EstadoPaquete.ENVASADO;
     }
@@ -115,18 +115,15 @@ public class PaqueteEtiquetado {
      */
     public void generarEtiqueta(DatosPaciente datos) {
         if (this.estado != EstadoPaquete.ENVASADO) {
-            throw new EtiquetaSinEnvasadoException(
-                    "No se puede etiquetar un paquete que no ha sido envasado."
-            );
+            throw new EtiquetaSinEnvasadoException("No se puede etiquetar un paquete que no ha sido envasado.");
         }
         if (datos == null || !datos.esCompleto()) {
             throw new DatosPacienteIncompletosException(
-                    "Los datos del paciente son insuficientes para generar la etiqueta."
-            );
+                    "Los datos del paciente son insuficientes para generar la etiqueta.");
         }
         CodigoIdentificacion codigo = CodigoIdentificacion.generar(this.id);
         this.etiqueta = Etiqueta.crear(datos.nombreCompleto(), datos.direccionDelDia(), codigo);
-        this.estado   = EstadoPaquete.ETIQUETADO;
+        this.estado = EstadoPaquete.ETIQUETADO;
     }
 
     /**
@@ -137,14 +134,11 @@ public class PaqueteEtiquetado {
      */
     public void marcarListo() {
         if (this.estado != EstadoPaquete.ETIQUETADO) {
-            throw new TransicionEstadoInvalidaException(
-                    "El paquete debe estar ETIQUETADO antes de marcarse LISTO."
-            );
+            throw new TransicionEstadoInvalidaException("El paquete debe estar ETIQUETADO antes de marcarse LISTO.");
         }
         if (this.etiqueta == null || !this.etiqueta.esValida()) {
             throw new EtiquetaInvalidaException(
-                    "El paquete no puede marcarse LISTO: su etiqueta es invalida o esta ausente."
-            );
+                    "El paquete no puede marcarse LISTO: su etiqueta es invalida o esta ausente.");
         }
         this.estado = EstadoPaquete.LISTO;
         this.eventos.add(new PaqueteListo(
@@ -155,18 +149,34 @@ public class PaqueteEtiquetado {
                 this.etiqueta.nombrePaciente(),
                 this.etiqueta.direccion(),
                 this.destino,
-                LocalDateTime.now()
-        ));
+                LocalDateTime.now()));
     }
 
     // -- Consultas -----------------------------------------------------------------------
 
-    public PaqueteId id()           { return id; }
-    public PacienteId pacienteId()  { return pacienteId; }
-    public String ordenId()         { return ordenId; }
-    public Etiqueta etiqueta()      { return etiqueta; }
-    public EstadoPaquete estado()   { return estado; }
-    public Optional<DestinoEntrega> destino() { return Optional.ofNullable(destino); }
+    public PaqueteId id() {
+        return id;
+    }
+
+    public PacienteId pacienteId() {
+        return pacienteId;
+    }
+
+    public String ordenId() {
+        return ordenId;
+    }
+
+    public Etiqueta etiqueta() {
+        return etiqueta;
+    }
+
+    public EstadoPaquete estado() {
+        return estado;
+    }
+
+    public Optional<DestinoEntrega> destino() {
+        return Optional.ofNullable(destino);
+    }
 
     public List<Object> pullEventos() {
         List<Object> copia = List.copyOf(this.eventos);

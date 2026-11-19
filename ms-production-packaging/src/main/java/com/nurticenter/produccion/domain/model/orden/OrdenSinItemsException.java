@@ -7,5 +7,7 @@ import com.nurticenter.produccion.domain.DomainException;
  * Invariante: una orden debe tener al menos un ItemOrden.
  */
 public class OrdenSinItemsException extends DomainException {
-    public OrdenSinItemsException(String message) { super(message); }
+    public OrdenSinItemsException(String message) {
+        super(message);
+    }
 }

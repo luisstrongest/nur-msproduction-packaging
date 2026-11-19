@@ -1,14 +1,14 @@
 package com.nurticenter.produccion.domain.model.orden;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.nurticenter.produccion.domain.shared.Porcion;
 import com.nurticenter.produccion.domain.shared.UnidadMedida;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * TEST UNITARIO - ItemOrden (Value Object con estado propio).
@@ -39,20 +39,17 @@ class ItemOrdenTest {
 
     @Test
     void rechazaRecetaIdNulo() {
-        assertThatThrownBy(() -> new ItemOrden(null, "Pure", 1, PORCION))
-                .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> new ItemOrden(null, "Pure", 1, PORCION)).isInstanceOf(NullPointerException.class);
     }
 
     @Test
     void rechazaNombreRecetaNulo() {
-        assertThatThrownBy(() -> new ItemOrden("REC-001", null, 1, PORCION))
-                .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> new ItemOrden("REC-001", null, 1, PORCION)).isInstanceOf(NullPointerException.class);
     }
 
     @Test
     void rechazaPorcionNula() {
-        assertThatThrownBy(() -> new ItemOrden("REC-001", "Pure", 1, null))
-                .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> new ItemOrden("REC-001", "Pure", 1, null)).isInstanceOf(NullPointerException.class);
     }
 
     @Test
@@ -96,7 +93,8 @@ class ItemOrdenTest {
         ItemOrden mismoRecetaId = new ItemOrden("REC-001", "Otro nombre", 99, PORCION);
         ItemOrden otro = new ItemOrden("REC-002", "Pure", 12, PORCION);
 
-        assertThat(a).isEqualTo(a)
+        assertThat(a)
+                .isEqualTo(a)
                 .isEqualTo(mismoRecetaId)
                 .hasSameHashCodeAs(mismoRecetaId)
                 .isNotEqualTo(otro)

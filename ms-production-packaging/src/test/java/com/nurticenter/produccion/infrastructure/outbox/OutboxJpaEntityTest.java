@@ -1,11 +1,10 @@
 package com.nurticenter.produccion.infrastructure.outbox;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 @DisplayName("OutboxJpaEntity (unit test)")
 class OutboxJpaEntityTest {

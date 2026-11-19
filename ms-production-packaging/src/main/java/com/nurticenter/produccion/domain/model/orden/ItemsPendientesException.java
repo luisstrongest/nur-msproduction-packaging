@@ -7,5 +7,7 @@ import com.nurticenter.produccion.domain.DomainException;
  * Invariante: todos los items deben estar PREPARADOS antes de completar la orden.
  */
 public class ItemsPendientesException extends DomainException {
-    public ItemsPendientesException(String message) { super(message); }
+    public ItemsPendientesException(String message) {
+        super(message);
+    }
 }

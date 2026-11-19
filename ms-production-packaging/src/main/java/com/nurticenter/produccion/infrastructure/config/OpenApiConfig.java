@@ -16,9 +16,11 @@ public class OpenApiConfig {
 
     @Bean
     public OpenAPI produccionOpenAPI() {
-        return new OpenAPI().info(new Info()
-                .title("BC4 - Produccion y Envasado API")
-                .description("""
+        return new OpenAPI()
+                .info(new Info()
+                        .title("BC4 - Produccion y Envasado API")
+                        .description(
+                                """
                         API REST del bounded context de Produccion (NurtiCenter).
                         Gestiona ordenes de produccion y paquetes etiquetados
                         siguiendo DDD + Clean Architecture.
@@ -31,8 +33,8 @@ public class OpenApiConfig {
                         5. POST .../envasar, .../etiquetar, .../marcar-listo
                         6. POST .../ordenes/{id}/completar -> COMPLETADA
                         """)
-                .version("1.0.0")
-                .contact(new Contact().name("NurtiCenter").email("soporte@nurticenter.com"))
-                .license(new License().name("MIT")));
+                        .version("1.0.0")
+                        .contact(new Contact().name("NurtiCenter").email("soporte@nurticenter.com"))
+                        .license(new License().name("MIT")));
     }
 }

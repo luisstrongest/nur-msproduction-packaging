@@ -14,13 +14,12 @@ import com.nurticenter.produccion.domain.repository.OrdenDeProduccionRepository;
 import com.nurticenter.produccion.domain.repository.PaqueteEtiquetadoRepository;
 import com.nurticenter.produccion.domain.shared.Porcion;
 import com.nurticenter.produccion.domain.shared.UnidadMedida;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * SERVICIO DE APLICACION - Programacion de la produccion desde el calendario
@@ -45,9 +44,10 @@ public class ProgramacionProduccionService {
     private final PaqueteEtiquetadoRepository paqueteRepository;
     private final EventPublisher eventPublisher;
 
-    public ProgramacionProduccionService(OrdenDeProduccionRepository ordenRepository,
-                                         PaqueteEtiquetadoRepository paqueteRepository,
-                                         EventPublisher eventPublisher) {
+    public ProgramacionProduccionService(
+            OrdenDeProduccionRepository ordenRepository,
+            PaqueteEtiquetadoRepository paqueteRepository,
+            EventPublisher eventPublisher) {
         this.ordenRepository = ordenRepository;
         this.paqueteRepository = paqueteRepository;
         this.eventPublisher = eventPublisher;
@@ -57,8 +57,7 @@ public class ProgramacionProduccionService {
     public OrdenDeProduccion programar(ProgramarProduccionCommand comando) {
         LocalDate fechaProduccion = comando.fechaEntrega().minusDays(DIAS_DE_ANTICIPACION);
         if (ordenRepository.existePorFecha(fechaProduccion)) {
-            throw new IllegalStateException(
-                    "Ya existe una orden de produccion para la fecha " + fechaProduccion);
+            throw new IllegalStateException("Ya existe una orden de produccion para la fecha " + fechaProduccion);
         }
 
         OrdenDeProduccion orden = OrdenDeProduccion.crearDesdeCalendario(
@@ -68,9 +67,7 @@ public class ProgramacionProduccionService {
 
         for (EntregaCommand entrega : comando.entregas()) {
             PaqueteEtiquetado paquete = PaqueteEtiquetado.crearParaEntrega(
-                    PacienteId.de(entrega.idPaciente()),
-                    orden.id().valor(),
-                    destino(entrega, comando.fechaEntrega()));
+                    PacienteId.de(entrega.idPaciente()), orden.id().valor(), destino(entrega, comando.fechaEntrega()));
             paqueteRepository.guardar(paquete);
             orden.registrarPaqueteGenerado(paquete.id().valor());
         }
@@ -101,7 +98,10 @@ public class ProgramacionProduccionService {
             }
         }
         return recetas.values().stream()
-                .map(r -> new ItemOrden(r.idReceta(), r.nombre(), pacientes.get(r.idReceta()),
+                .map(r -> new ItemOrden(
+                        r.idReceta(),
+                        r.nombre(),
+                        pacientes.get(r.idReceta()),
                         new Porcion(r.porcionGramos(), UnidadMedida.GRAMOS, "Servir a las " + r.hora())))
                 .toList();
     }

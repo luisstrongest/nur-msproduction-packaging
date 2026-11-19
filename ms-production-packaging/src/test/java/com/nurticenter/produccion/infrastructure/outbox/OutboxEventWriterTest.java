@@ -1,9 +1,21 @@
 package com.nurticenter.produccion.infrastructure.outbox;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nurticenter.produccion.domain.event.OrdenGenerada;
 import com.nurticenter.produccion.domain.event.PaqueteListo;
 import com.nurticenter.produccion.domain.model.paquete.DireccionImpresa;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -11,19 +23,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.time.Clock;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * TEST UNITARIO CON MOCKS - OutboxEventWriter.
@@ -51,7 +50,10 @@ class OutboxEventWriterTest {
 
     @BeforeEach
     void setUp() {
-        writer = new OutboxEventWriter(repositorio, correlaciones, contexto,
+        writer = new OutboxEventWriter(
+                repositorio,
+                correlaciones,
+                contexto,
                 new MapeadorEventoIntegracion(new ObjectMapper(), ZoneOffset.UTC),
                 Clock.fixed(AHORA, ZoneOffset.UTC),
                 "bc4.produccion.eventos");
@@ -132,7 +134,14 @@ class OutboxEventWriterTest {
     }
 
     private static PaqueteListo paqueteListo() {
-        return new PaqueteListo("p-1", "orden-1", "PAC-1", "PKG-1", "Ana Rojas",
-                new DireccionImpresa("Calle Junin", "245", null, "Santa Cruz"), null, OCURRIDO);
+        return new PaqueteListo(
+                "p-1",
+                "orden-1",
+                "PAC-1",
+                "PKG-1",
+                "Ana Rojas",
+                new DireccionImpresa("Calle Junin", "245", null, "Santa Cruz"),
+                null,
+                OCURRIDO);
     }
 }

@@ -8,5 +8,7 @@ import com.nurticenter.produccion.domain.DomainException;
  * Invariante: el envasado debe preceder al etiquetado.
  */
 public class EtiquetaSinEnvasadoException extends DomainException {
-    public EtiquetaSinEnvasadoException(String message) { super(message); }
+    public EtiquetaSinEnvasadoException(String message) {
+        super(message);
+    }
 }

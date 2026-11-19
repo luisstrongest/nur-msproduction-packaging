@@ -1,6 +1,7 @@
 package com.nurticenter.produccion.infrastructure.messaging;
 
 import com.nurticenter.produccion.domain.DomainException;
+import java.nio.charset.StandardCharsets;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.header.Header;
 import org.slf4j.Logger;
@@ -8,8 +9,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
-
-import java.nio.charset.StandardCharsets;
 
 /**
  * Consumidor Kafka del topic de BC3 (bc3.catering.eventos).
@@ -32,8 +31,7 @@ public class EventosCateringListener {
     private final ConsumidorCalendarioConsolidado consumidor;
     private final LectorCalendarioConsolidado lector;
 
-    public EventosCateringListener(ConsumidorCalendarioConsolidado consumidor,
-                                   LectorCalendarioConsolidado lector) {
+    public EventosCateringListener(ConsumidorCalendarioConsolidado consumidor, LectorCalendarioConsolidado lector) {
         this.consumidor = consumidor;
         this.lector = lector;
     }
@@ -52,8 +50,12 @@ public class EventosCateringListener {
                 log.info("Calendario {} repetido: ya estaba procesado", registro.key());
             }
         } catch (DomainException | IllegalArgumentException | IllegalStateException e) {
-            log.warn("Calendario {} rechazado (partition={}, offset={}): {}",
-                    registro.key(), registro.partition(), registro.offset(), e.getMessage());
+            log.warn(
+                    "Calendario {} rechazado (partition={}, offset={}): {}",
+                    registro.key(),
+                    registro.partition(),
+                    registro.offset(),
+                    e.getMessage());
         }
     }
 

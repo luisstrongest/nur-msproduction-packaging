@@ -8,7 +8,6 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -19,11 +18,13 @@ import java.time.LocalDateTime;
  * alcanza el estado ETIQUETADO. Hibernate genera la tabla desde esta clase.
  */
 @Entity
-@Table(name = "paquete_etiquetado", indexes = {
-        @Index(name = "idx_paquete_orden", columnList = "orden_id"),
-        @Index(name = "idx_paquete_paciente", columnList = "paciente_id"),
-        @Index(name = "idx_paquete_codigo", columnList = "codigo_valor", unique = true)
-})
+@Table(
+        name = "paquete_etiquetado",
+        indexes = {
+            @Index(name = "idx_paquete_orden", columnList = "orden_id"),
+            @Index(name = "idx_paquete_paciente", columnList = "paciente_id"),
+            @Index(name = "idx_paquete_codigo", columnList = "codigo_valor", unique = true)
+        })
 public class PaqueteJpaEntity {
 
     @Id
@@ -98,9 +99,15 @@ public class PaqueteJpaEntity {
         this.estado = estado;
     }
 
-    public void asignarEtiqueta(String nombrePaciente, String calle, String numero, String referencia,
-                                String ciudad, String codigoValor, LocalDateTime codigoGeneradoEn,
-                                LocalDateTime etiquetaFechaGeneracion) {
+    public void asignarEtiqueta(
+            String nombrePaciente,
+            String calle,
+            String numero,
+            String referencia,
+            String ciudad,
+            String codigoValor,
+            LocalDateTime codigoGeneradoEn,
+            LocalDateTime etiquetaFechaGeneracion) {
         this.etiquetaNombrePaciente = nombrePaciente;
         this.etiquetaCalle = calle;
         this.etiquetaNumero = numero;
@@ -115,8 +122,14 @@ public class PaqueteJpaEntity {
         return codigoValor != null;
     }
 
-    public void asignarDestino(String idCalendarioDia, String idSuscripcion, LocalDate fechaEntrega,
-                               String idDireccion, Double latitud, Double longitud, int nroPorciones) {
+    public void asignarDestino(
+            String idCalendarioDia,
+            String idSuscripcion,
+            LocalDate fechaEntrega,
+            String idDireccion,
+            Double latitud,
+            Double longitud,
+            int nroPorciones) {
         this.destinoIdCalendarioDia = idCalendarioDia;
         this.destinoIdSuscripcion = idSuscripcion;
         this.destinoFechaEntrega = fechaEntrega;
@@ -130,23 +143,79 @@ public class PaqueteJpaEntity {
         return destinoIdCalendarioDia != null;
     }
 
-    public String getId()                          { return id; }
-    public String getPacienteId()                  { return pacienteId; }
-    public String getOrdenId()                     { return ordenId; }
-    public EstadoPaquete getEstado()               { return estado; }
-    public String getEtiquetaNombrePaciente()      { return etiquetaNombrePaciente; }
-    public String getEtiquetaCalle()               { return etiquetaCalle; }
-    public String getEtiquetaNumero()              { return etiquetaNumero; }
-    public String getEtiquetaReferencia()          { return etiquetaReferencia; }
-    public String getEtiquetaCiudad()              { return etiquetaCiudad; }
-    public String getCodigoValor()                 { return codigoValor; }
-    public LocalDateTime getCodigoGeneradoEn()     { return codigoGeneradoEn; }
-    public LocalDateTime getEtiquetaFechaGeneracion() { return etiquetaFechaGeneracion; }
-    public String getDestinoIdCalendarioDia()      { return destinoIdCalendarioDia; }
-    public String getDestinoIdSuscripcion()        { return destinoIdSuscripcion; }
-    public LocalDate getDestinoFechaEntrega()      { return destinoFechaEntrega; }
-    public String getDestinoIdDireccion()          { return destinoIdDireccion; }
-    public Double getDestinoLatitud()              { return destinoLatitud; }
-    public Double getDestinoLongitud()             { return destinoLongitud; }
-    public Integer getDestinoNroPorciones()        { return destinoNroPorciones; }
+    public String getId() {
+        return id;
+    }
+
+    public String getPacienteId() {
+        return pacienteId;
+    }
+
+    public String getOrdenId() {
+        return ordenId;
+    }
+
+    public EstadoPaquete getEstado() {
+        return estado;
+    }
+
+    public String getEtiquetaNombrePaciente() {
+        return etiquetaNombrePaciente;
+    }
+
+    public String getEtiquetaCalle() {
+        return etiquetaCalle;
+    }
+
+    public String getEtiquetaNumero() {
+        return etiquetaNumero;
+    }
+
+    public String getEtiquetaReferencia() {
+        return etiquetaReferencia;
+    }
+
+    public String getEtiquetaCiudad() {
+        return etiquetaCiudad;
+    }
+
+    public String getCodigoValor() {
+        return codigoValor;
+    }
+
+    public LocalDateTime getCodigoGeneradoEn() {
+        return codigoGeneradoEn;
+    }
+
+    public LocalDateTime getEtiquetaFechaGeneracion() {
+        return etiquetaFechaGeneracion;
+    }
+
+    public String getDestinoIdCalendarioDia() {
+        return destinoIdCalendarioDia;
+    }
+
+    public String getDestinoIdSuscripcion() {
+        return destinoIdSuscripcion;
+    }
+
+    public LocalDate getDestinoFechaEntrega() {
+        return destinoFechaEntrega;
+    }
+
+    public String getDestinoIdDireccion() {
+        return destinoIdDireccion;
+    }
+
+    public Double getDestinoLatitud() {
+        return destinoLatitud;
+    }
+
+    public Double getDestinoLongitud() {
+        return destinoLongitud;
+    }
+
+    public Integer getDestinoNroPorciones() {
+        return destinoNroPorciones;
+    }
 }

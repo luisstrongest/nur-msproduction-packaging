@@ -10,7 +10,11 @@ public enum UnidadMedida {
 
     private final String simbolo;
 
-    UnidadMedida(String simbolo) { this.simbolo = simbolo; }
+    UnidadMedida(String simbolo) {
+        this.simbolo = simbolo;
+    }
 
-    public String simbolo() { return simbolo; }
+    public String simbolo() {
+        return simbolo;
+    }
 }

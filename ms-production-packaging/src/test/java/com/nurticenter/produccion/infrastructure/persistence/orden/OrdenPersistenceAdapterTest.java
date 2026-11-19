@@ -1,5 +1,9 @@
 package com.nurticenter.produccion.infrastructure.persistence.orden;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
+
 import com.nurticenter.produccion.domain.model.orden.EstadoItem;
 import com.nurticenter.produccion.domain.model.orden.EstadoOrden;
 import com.nurticenter.produccion.domain.model.orden.ItemOrden;
@@ -8,6 +12,9 @@ import com.nurticenter.produccion.domain.model.orden.OrdenId;
 import com.nurticenter.produccion.domain.model.orden.OrigenCalendario;
 import com.nurticenter.produccion.domain.shared.Porcion;
 import com.nurticenter.produccion.domain.shared.UnidadMedida;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,14 +23,6 @@ import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
 
 /**
  * TEST UNITARIO CON MOCKS - OrdenPersistenceAdapter.
@@ -49,19 +48,19 @@ class OrdenPersistenceAdapterTest {
 
     private OrdenDeProduccion ordenDeDominio() {
         ItemOrden item = ItemOrden.reconstituir(
-                "REC-001", "Pure de zapallo", 12,
-                new Porcion(250, UnidadMedida.GRAMOS, "Porcion estandar"), EstadoItem.PREPARADO);
+                "REC-001",
+                "Pure de zapallo",
+                12,
+                new Porcion(250, UnidadMedida.GRAMOS, "Porcion estandar"),
+                EstadoItem.PREPARADO);
         return OrdenDeProduccion.reconstituir(
-                OrdenId.de("orden-1"), FECHA, EstadoOrden.EN_PREPARACION,
-                List.of(item), List.of("paquete-1"));
+                OrdenId.de("orden-1"), FECHA, EstadoOrden.EN_PREPARACION, List.of(item), List.of("paquete-1"));
     }
 
     private OrdenJpaEntity entidadJpa() {
         ItemOrdenEmbeddable item = new ItemOrdenEmbeddable(
-                "REC-001", "Pure de zapallo", 12, EstadoItem.PREPARADO,
-                250, UnidadMedida.GRAMOS, "Porcion estandar");
-        return new OrdenJpaEntity("orden-1", FECHA, EstadoOrden.EN_PREPARACION,
-                List.of(item), List.of("paquete-1"));
+                "REC-001", "Pure de zapallo", 12, EstadoItem.PREPARADO, 250, UnidadMedida.GRAMOS, "Porcion estandar");
+        return new OrdenJpaEntity("orden-1", FECHA, EstadoOrden.EN_PREPARACION, List.of(item), List.of("paquete-1"));
     }
 
     @Test
@@ -101,7 +100,7 @@ class OrdenPersistenceAdapterTest {
         assertThat(orden.estado()).isEqualTo(EstadoOrden.EN_PREPARACION);
         assertThat(orden.items().get(0).estado()).isEqualTo(EstadoItem.PREPARADO);
         assertThat(orden.paqueteIds()).containsExactly("paquete-1");
-        assertThat(orden.pullEventos()).isEmpty();   // rehidratar no es un hecho nuevo
+        assertThat(orden.pullEventos()).isEmpty(); // rehidratar no es un hecho nuevo
     }
 
     @Test
@@ -148,28 +147,36 @@ class OrdenPersistenceAdapterTest {
         verify(jpa).save(entidadCaptor.capture());
         given(jpa.findById("orden-1")).willReturn(Optional.of(entidadCaptor.getValue()));
 
-        OrdenDeProduccion recuperada = adaptador.buscarPorId(OrdenId.de("orden-1")).orElseThrow();
+        OrdenDeProduccion recuperada =
+                adaptador.buscarPorId(OrdenId.de("orden-1")).orElseThrow();
 
         assertThat(recuperada.id()).isEqualTo(original.id());
         assertThat(recuperada.fechaProduccion()).isEqualTo(original.fechaProduccion());
         assertThat(recuperada.estado()).isEqualTo(original.estado());
         assertThat(recuperada.paqueteIds()).isEqualTo(original.paqueteIds());
         assertThat(recuperada.items()).isEqualTo(original.items());
-        assertThat(recuperada.items().get(0).estado()).isEqualTo(original.items().get(0).estado());
+        assertThat(recuperada.items().get(0).estado())
+                .isEqualTo(original.items().get(0).estado());
     }
 
     @Test
     @DisplayName("Una orden de un calendario guarda y recupera su origen")
     void idaYVueltaConOrigenDelCalendario() {
         var origen = new OrigenCalendario("CAL-20261023", LocalDate.of(2026, 10, 23));
-        OrdenDeProduccion original = OrdenDeProduccion.reconstituir(OrdenId.de("orden-1"), FECHA,
-                EstadoOrden.PENDIENTE, ordenDeDominio().items(), List.of("paquete-1"), origen);
+        OrdenDeProduccion original = OrdenDeProduccion.reconstituir(
+                OrdenId.de("orden-1"),
+                FECHA,
+                EstadoOrden.PENDIENTE,
+                ordenDeDominio().items(),
+                List.of("paquete-1"),
+                origen);
         adaptador.guardar(original);
         verify(jpa).save(entidadCaptor.capture());
         OrdenJpaEntity entidad = entidadCaptor.getValue();
         given(jpa.findById("orden-1")).willReturn(Optional.of(entidad));
 
-        OrdenDeProduccion recuperada = adaptador.buscarPorId(OrdenId.de("orden-1")).orElseThrow();
+        OrdenDeProduccion recuperada =
+                adaptador.buscarPorId(OrdenId.de("orden-1")).orElseThrow();
 
         assertThat(entidad.tieneOrigen()).isTrue();
         assertThat(entidad.getIdCalendario()).isEqualTo("CAL-20261023");
@@ -185,6 +192,7 @@ class OrdenPersistenceAdapterTest {
         verify(jpa).save(entidadCaptor.capture());
         assertThat(entidadCaptor.getValue().tieneOrigen()).isFalse();
         assertThat(entidadCaptor.getValue().getFechaEntrega()).isNull();
-        assertThat(OrdenEntityMapper.aDominio(entidadCaptor.getValue()).origen()).isEmpty();
+        assertThat(OrdenEntityMapper.aDominio(entidadCaptor.getValue()).origen())
+                .isEmpty();
     }
 }

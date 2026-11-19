@@ -1,12 +1,11 @@
 package com.nurticenter.produccion.domain.model.paquete;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
-import java.time.LocalDateTime;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.time.LocalDateTime;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 /**
  * TEST UNITARIO - Etiqueta (Value Object inmutable impreso en el paquete).
@@ -35,8 +34,7 @@ class EtiquetaTest {
 
     @Test
     void rechazaNombreNulo() {
-        assertThatThrownBy(() -> Etiqueta.crear(null, DIRECCION, CODIGO))
-                .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> Etiqueta.crear(null, DIRECCION, CODIGO)).isInstanceOf(NullPointerException.class);
     }
 
     @Test
@@ -48,14 +46,12 @@ class EtiquetaTest {
 
     @Test
     void rechazaDireccionNula() {
-        assertThatThrownBy(() -> Etiqueta.crear("Ana Perez", null, CODIGO))
-                .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> Etiqueta.crear("Ana Perez", null, CODIGO)).isInstanceOf(NullPointerException.class);
     }
 
     @Test
     void rechazaCodigoNulo() {
-        assertThatThrownBy(() -> Etiqueta.crear("Ana Perez", DIRECCION, null))
-                .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> Etiqueta.crear("Ana Perez", DIRECCION, null)).isInstanceOf(NullPointerException.class);
     }
 
     @Test
@@ -73,10 +69,14 @@ class EtiquetaTest {
     void noEsValidaSinNombreNiCodigo() {
         LocalDateTime ahora = LocalDateTime.now();
 
-        assertThat(Etiqueta.reconstituir("  ", DIRECCION, CODIGO, ahora).esValida()).isFalse();
-        assertThat(Etiqueta.reconstituir(null, DIRECCION, CODIGO, ahora).esValida()).isFalse();
-        assertThat(Etiqueta.reconstituir("Ana Perez", null, CODIGO, ahora).esValida()).isFalse();
-        assertThat(Etiqueta.reconstituir("Ana Perez", DIRECCION, null, ahora).esValida()).isFalse();
+        assertThat(Etiqueta.reconstituir("  ", DIRECCION, CODIGO, ahora).esValida())
+                .isFalse();
+        assertThat(Etiqueta.reconstituir(null, DIRECCION, CODIGO, ahora).esValida())
+                .isFalse();
+        assertThat(Etiqueta.reconstituir("Ana Perez", null, CODIGO, ahora).esValida())
+                .isFalse();
+        assertThat(Etiqueta.reconstituir("Ana Perez", DIRECCION, null, ahora).esValida())
+                .isFalse();
     }
 
     @Test
@@ -94,10 +94,14 @@ class EtiquetaTest {
     void igualdadPorCodigo() {
         Etiqueta a = Etiqueta.reconstituir("Ana Perez", DIRECCION, CODIGO, LocalDateTime.now());
         Etiqueta mismoCodigo = Etiqueta.reconstituir("Otro nombre", DIRECCION, CODIGO, LocalDateTime.now());
-        Etiqueta otroCodigo = Etiqueta.reconstituir("Ana Perez", DIRECCION,
-                CodigoIdentificacion.de("PKG-ZZZZ9999", LocalDateTime.now()), LocalDateTime.now());
+        Etiqueta otroCodigo = Etiqueta.reconstituir(
+                "Ana Perez",
+                DIRECCION,
+                CodigoIdentificacion.de("PKG-ZZZZ9999", LocalDateTime.now()),
+                LocalDateTime.now());
 
-        assertThat(a).isEqualTo(a)
+        assertThat(a)
+                .isEqualTo(a)
                 .isEqualTo(mismoCodigo)
                 .hasSameHashCodeAs(mismoCodigo)
                 .isNotEqualTo(otroCodigo)

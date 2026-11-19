@@ -1,7 +1,6 @@
 package com.nurticenter.produccion.domain.event;
 
 import com.nurticenter.produccion.domain.model.orden.OrigenCalendario;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -28,8 +27,8 @@ public record OrdenCompletada(
         OrigenCalendario origen,
         int totalRecetasPreparadas,
         List<String> paqueteIds,
-        LocalDateTime occurredAt
-) implements DomainEvent {
+        LocalDateTime occurredAt)
+        implements DomainEvent {
 
     public OrdenCompletada {
         // Defensa: lista inmutable en el evento
@@ -37,5 +36,7 @@ public record OrdenCompletada(
     }
 
     @Override
-    public String agregadoId() { return ordenId; }
+    public String agregadoId() {
+        return ordenId;
+    }
 }

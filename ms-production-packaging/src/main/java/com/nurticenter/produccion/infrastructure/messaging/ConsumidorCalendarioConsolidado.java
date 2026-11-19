@@ -2,10 +2,9 @@ package com.nurticenter.produccion.infrastructure.messaging;
 
 import com.nurticenter.produccion.application.calendario.ProgramacionProduccionService;
 import com.nurticenter.produccion.infrastructure.outbox.ContextoCorrelacion;
+import java.time.Clock;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Clock;
 
 /**
  * Procesa bc3.CalendarioConsolidadoCerrado de forma IDEMPOTENTE.
@@ -29,11 +28,12 @@ public class ConsumidorCalendarioConsolidado {
     private final ContextoCorrelacion contexto;
     private final Clock reloj;
 
-    public ConsumidorCalendarioConsolidado(LectorCalendarioConsolidado lector,
-                                           ProgramacionProduccionService programacion,
-                                           SpringDataEventoProcesadoRepository procesados,
-                                           ContextoCorrelacion contexto,
-                                           Clock reloj) {
+    public ConsumidorCalendarioConsolidado(
+            LectorCalendarioConsolidado lector,
+            ProgramacionProduccionService programacion,
+            SpringDataEventoProcesadoRepository procesados,
+            ContextoCorrelacion contexto,
+            Clock reloj) {
         this.lector = lector;
         this.programacion = programacion;
         this.procesados = procesados;

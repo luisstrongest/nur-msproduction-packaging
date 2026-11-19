@@ -2,7 +2,6 @@ package com.nurticenter.produccion.infrastructure.web.orden.dto;
 
 import com.nurticenter.produccion.domain.model.orden.ItemOrden;
 import com.nurticenter.produccion.domain.model.orden.OrdenDeProduccion;
-
 import java.time.LocalDate;
 import java.util.List;
 
@@ -15,8 +14,7 @@ public record OrdenResponse(
         String estado,
         int totalPorciones,
         List<ItemResponse> items,
-        List<String> paqueteIds
-) {
+        List<String> paqueteIds) {
 
     public record ItemResponse(
             String recetaId,
@@ -25,8 +23,7 @@ public record OrdenResponse(
             String estado,
             double porcionCantidad,
             String porcionUnidad,
-            String porcionDescripcion
-    ) {
+            String porcionDescripcion) {
         static ItemResponse desde(ItemOrden item) {
             return new ItemResponse(
                     item.recetaId(),
@@ -40,9 +37,8 @@ public record OrdenResponse(
     }
 
     public static OrdenResponse desde(OrdenDeProduccion orden) {
-        List<ItemResponse> items = orden.items().stream()
-                .map(ItemResponse::desde)
-                .toList();
+        List<ItemResponse> items =
+                orden.items().stream().map(ItemResponse::desde).toList();
         return new OrdenResponse(
                 orden.id().valor(),
                 orden.fechaProduccion(),

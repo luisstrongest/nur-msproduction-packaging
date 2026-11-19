@@ -1,15 +1,14 @@
 package com.nurticenter.produccion.domain.model;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.nurticenter.produccion.domain.model.orden.OrdenId;
 import com.nurticenter.produccion.domain.model.paquete.PacienteId;
 import com.nurticenter.produccion.domain.model.paquete.PaqueteId;
+import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * TEST UNITARIO - Identificadores del dominio (OrdenId, PaqueteId, PacienteId).
@@ -63,8 +62,7 @@ class IdentificadoresTest {
     @Test
     @DisplayName("Dos ids con el mismo valor son iguales (semantica de Value Object)")
     void igualdadPorValor() {
-        assertThat(OrdenId.de("orden-1")).isEqualTo(OrdenId.de("orden-1"))
-                .hasSameHashCodeAs(OrdenId.de("orden-1"));
+        assertThat(OrdenId.de("orden-1")).isEqualTo(OrdenId.de("orden-1")).hasSameHashCodeAs(OrdenId.de("orden-1"));
         assertThat(PacienteId.de("PAC-1")).isEqualTo(PacienteId.de("PAC-1"));
     }
 }

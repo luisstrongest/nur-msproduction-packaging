@@ -1,5 +1,14 @@
 package com.nurticenter.produccion.application.orden;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+
 import com.nurticenter.produccion.application.event.EventPublisher;
 import com.nurticenter.produccion.application.orden.dto.GenerarOrdenCommand;
 import com.nurticenter.produccion.domain.event.OrdenCompletada;
@@ -13,6 +22,10 @@ import com.nurticenter.produccion.domain.model.orden.OrdenId;
 import com.nurticenter.produccion.domain.repository.OrdenDeProduccionRepository;
 import com.nurticenter.produccion.domain.shared.Porcion;
 import com.nurticenter.produccion.domain.shared.UnidadMedida;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -22,20 +35,6 @@ import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.time.LocalDate;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 
 /**
  * TEST UNITARIO CON MOCKS - OrdenApplicationService.
@@ -73,18 +72,21 @@ class OrdenApplicationServiceTest {
     // -- Datos de prueba ---------------------------------------------------------
 
     private GenerarOrdenCommand comandoCon(String unidadMedida) {
-        return new GenerarOrdenCommand(FECHA, List.of(
-                new GenerarOrdenCommand.ItemCommand(
+        return new GenerarOrdenCommand(
+                FECHA,
+                List.of(new GenerarOrdenCommand.ItemCommand(
                         "REC-001", "Pure de zapallo", 12, 250, unidadMedida, "Porcion estandar")));
     }
 
     /** Orden ya persistida (reconstituida), como la devolveria el repositorio real. */
     private OrdenDeProduccion ordenExistente(EstadoOrden estado, EstadoItem estadoItem) {
         ItemOrden item = ItemOrden.reconstituir(
-                "REC-001", "Pure de zapallo", 12,
-                new Porcion(250, UnidadMedida.GRAMOS, "Porcion estandar"), estadoItem);
-        return OrdenDeProduccion.reconstituir(
-                OrdenId.de(ORDEN_ID), FECHA, estado, List.of(item), List.of());
+                "REC-001",
+                "Pure de zapallo",
+                12,
+                new Porcion(250, UnidadMedida.GRAMOS, "Porcion estandar"),
+                estadoItem);
+        return OrdenDeProduccion.reconstituir(OrdenId.de(ORDEN_ID), FECHA, estado, List.of(item), List.of());
     }
 
     // -- generarOrden -------------------------------------------------------------
@@ -118,7 +120,7 @@ class OrdenApplicationServiceTest {
             ItemOrden item = orden.items().get(0);
             assertThat(item.recetaId()).isEqualTo("REC-001");
             assertThat(item.nombreReceta()).isEqualTo("Pure de zapallo");
-            assertThat(item.cantidadTotal()).isEqualTo(12);              // nro. de pacientes
+            assertThat(item.cantidadTotal()).isEqualTo(12); // nro. de pacientes
             assertThat(item.porcionIndividual().cantidad()).isEqualTo(250);
             assertThat(item.porcionIndividual().unidad()).isEqualTo(UnidadMedida.GRAMOS);
             assertThat(item.estado()).isEqualTo(EstadoItem.PENDIENTE);
@@ -131,8 +133,7 @@ class OrdenApplicationServiceTest {
 
             OrdenDeProduccion orden = servicio.generarOrden(comandoCon("  mililitros  "));
 
-            assertThat(orden.items().get(0).porcionIndividual().unidad())
-                    .isEqualTo(UnidadMedida.MILILITROS);
+            assertThat(orden.items().get(0).porcionIndividual().unidad()).isEqualTo(UnidadMedida.MILILITROS);
         }
 
         @Test
@@ -176,7 +177,7 @@ class OrdenApplicationServiceTest {
 
             assertThat(resultado.estado()).isEqualTo(EstadoOrden.EN_PREPARACION);
             verify(ordenRepository).guardar(resultado);
-            verify(eventPublisher).publicar(List.of());   // esta transicion no emite eventos
+            verify(eventPublisher).publicar(List.of()); // esta transicion no emite eventos
         }
 
         @Test
@@ -211,8 +212,7 @@ class OrdenApplicationServiceTest {
             given(ordenRepository.buscarPorId(OrdenId.de(ORDEN_ID)))
                     .willReturn(Optional.of(ordenExistente(EstadoOrden.EN_PREPARACION, EstadoItem.PENDIENTE)));
 
-            assertThatThrownBy(() -> servicio.completarOrden(ORDEN_ID))
-                    .isInstanceOf(ItemsPendientesException.class);
+            assertThatThrownBy(() -> servicio.completarOrden(ORDEN_ID)).isInstanceOf(ItemsPendientesException.class);
 
             verify(ordenRepository, never()).guardar(any());
             verifyNoInteractions(eventPublisher);
@@ -246,8 +246,7 @@ class OrdenApplicationServiceTest {
         void buscarPorFechaSinOrdenLanzaNoSuchElement() {
             given(ordenRepository.buscarPorFecha(FECHA)).willReturn(Optional.empty());
 
-            assertThatThrownBy(() -> servicio.buscarPorFecha(FECHA))
-                    .isInstanceOf(NoSuchElementException.class);
+            assertThatThrownBy(() -> servicio.buscarPorFecha(FECHA)).isInstanceOf(NoSuchElementException.class);
         }
 
         @Test

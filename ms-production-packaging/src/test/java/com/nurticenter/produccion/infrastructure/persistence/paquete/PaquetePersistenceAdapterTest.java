@@ -1,5 +1,9 @@
 package com.nurticenter.produccion.infrastructure.persistence.paquete;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
+
 import com.nurticenter.produccion.domain.model.paquete.CodigoIdentificacion;
 import com.nurticenter.produccion.domain.model.paquete.DestinoEntrega;
 import com.nurticenter.produccion.domain.model.paquete.DireccionImpresa;
@@ -8,6 +12,10 @@ import com.nurticenter.produccion.domain.model.paquete.Etiqueta;
 import com.nurticenter.produccion.domain.model.paquete.PacienteId;
 import com.nurticenter.produccion.domain.model.paquete.PaqueteEtiquetado;
 import com.nurticenter.produccion.domain.model.paquete.PaqueteId;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,15 +24,6 @@ import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
 
 /**
  * TEST UNITARIO CON MOCKS - PaquetePersistenceAdapter.
@@ -63,10 +62,16 @@ class PaquetePersistenceAdapterTest {
     }
 
     private PaqueteJpaEntity entidadConEtiqueta() {
-        PaqueteJpaEntity entidad = new PaqueteJpaEntity(
-                PAQUETE_ID, "PAC-1001", "orden-1", EstadoPaquete.LISTO);
-        entidad.asignarEtiqueta("Ana Perez", "Av. Mutualista", "450", "Edificio azul",
-                "Santa Cruz", "PKG-ABC12345", GENERADO_EN, GENERADO_EN);
+        PaqueteJpaEntity entidad = new PaqueteJpaEntity(PAQUETE_ID, "PAC-1001", "orden-1", EstadoPaquete.LISTO);
+        entidad.asignarEtiqueta(
+                "Ana Perez",
+                "Av. Mutualista",
+                "450",
+                "Edificio azul",
+                "Santa Cruz",
+                "PKG-ABC12345",
+                GENERADO_EN,
+                GENERADO_EN);
         return entidad;
     }
 
@@ -111,7 +116,8 @@ class PaquetePersistenceAdapterTest {
     void buscarPorIdReconstituyeLaEtiqueta() {
         given(jpa.findById(PAQUETE_ID)).willReturn(Optional.of(entidadConEtiqueta()));
 
-        PaqueteEtiquetado paquete = adaptador.buscarPorId(PaqueteId.de(PAQUETE_ID)).orElseThrow();
+        PaqueteEtiquetado paquete =
+                adaptador.buscarPorId(PaqueteId.de(PAQUETE_ID)).orElseThrow();
 
         assertThat(paquete.estado()).isEqualTo(EstadoPaquete.LISTO);
         assertThat(paquete.pacienteId().valor()).isEqualTo("PAC-1001");
@@ -125,11 +131,11 @@ class PaquetePersistenceAdapterTest {
     @Test
     @DisplayName("buscarPorId() de un paquete sin etiquetar devuelve etiqueta null")
     void buscarPorIdSinEtiqueta() {
-        PaqueteJpaEntity sinEtiqueta = new PaqueteJpaEntity(
-                PAQUETE_ID, "PAC-1001", "orden-1", EstadoPaquete.ENVASADO);
+        PaqueteJpaEntity sinEtiqueta = new PaqueteJpaEntity(PAQUETE_ID, "PAC-1001", "orden-1", EstadoPaquete.ENVASADO);
         given(jpa.findById(PAQUETE_ID)).willReturn(Optional.of(sinEtiqueta));
 
-        PaqueteEtiquetado paquete = adaptador.buscarPorId(PaqueteId.de(PAQUETE_ID)).orElseThrow();
+        PaqueteEtiquetado paquete =
+                adaptador.buscarPorId(PaqueteId.de(PAQUETE_ID)).orElseThrow();
 
         assertThat(paquete.etiqueta()).isNull();
         assertThat(paquete.estado()).isEqualTo(EstadoPaquete.ENVASADO);
@@ -173,7 +179,8 @@ class PaquetePersistenceAdapterTest {
         LocalDate fecha = LocalDate.of(2026, 7, 15);
         given(jpa.buscarPorPacienteYFecha("PAC-1001", fecha)).willReturn(List.of(entidadConEtiqueta()));
 
-        assertThat(adaptador.listarPorPacienteYFecha(PacienteId.de("PAC-1001"), fecha)).hasSize(1);
+        assertThat(adaptador.listarPorPacienteYFecha(PacienteId.de("PAC-1001"), fecha))
+                .hasSize(1);
         verify(jpa).buscarPorPacienteYFecha("PAC-1001", fecha);
     }
 
@@ -187,16 +194,17 @@ class PaquetePersistenceAdapterTest {
     @Test
     @DisplayName("Un paquete de una entrega guarda y recupera su destino")
     void idaYVueltaConDestino() {
-        var destino = new DestinoEntrega("CD-70011", "SUS-501", LocalDate.of(2026, 10, 23),
-                "DIR-58", -17.7612, -63.1825, 4);
-        PaqueteEtiquetado original = PaqueteEtiquetado.reconstituir(PaqueteId.de(PAQUETE_ID),
-                PacienteId.de("PAC-1001"), "orden-1", EstadoPaquete.ENVASADO, null, destino);
+        var destino =
+                new DestinoEntrega("CD-70011", "SUS-501", LocalDate.of(2026, 10, 23), "DIR-58", -17.7612, -63.1825, 4);
+        PaqueteEtiquetado original = PaqueteEtiquetado.reconstituir(
+                PaqueteId.de(PAQUETE_ID), PacienteId.de("PAC-1001"), "orden-1", EstadoPaquete.ENVASADO, null, destino);
         adaptador.guardar(original);
         verify(jpa).save(entidadCaptor.capture());
         PaqueteJpaEntity entidad = entidadCaptor.getValue();
         given(jpa.findById(PAQUETE_ID)).willReturn(Optional.of(entidad));
 
-        PaqueteEtiquetado recuperado = adaptador.buscarPorId(PaqueteId.de(PAQUETE_ID)).orElseThrow();
+        PaqueteEtiquetado recuperado =
+                adaptador.buscarPorId(PaqueteId.de(PAQUETE_ID)).orElseThrow();
 
         assertThat(entidad.tieneDestino()).isTrue();
         assertThat(entidad.getDestinoIdCalendarioDia()).isEqualTo("CD-70011");
@@ -217,6 +225,7 @@ class PaquetePersistenceAdapterTest {
         verify(jpa).save(entidadCaptor.capture());
         assertThat(entidadCaptor.getValue().tieneDestino()).isFalse();
         assertThat(entidadCaptor.getValue().getDestinoNroPorciones()).isNull();
-        assertThat(PaqueteEntityMapper.aDominio(entidadCaptor.getValue()).destino()).isEmpty();
+        assertThat(PaqueteEntityMapper.aDominio(entidadCaptor.getValue()).destino())
+                .isEmpty();
     }
 }

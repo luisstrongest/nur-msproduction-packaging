@@ -10,11 +10,7 @@ import java.util.List;
  * desde el evento de integracion (bc3.CalendarioConsolidadoCerrado) por la
  * infraestructura. Datos planos, sin comportamiento de dominio.
  */
-public record ProgramarProduccionCommand(
-        String idCalendario,
-        LocalDate fechaEntrega,
-        List<EntregaCommand> entregas
-) {
+public record ProgramarProduccionCommand(String idCalendario, LocalDate fechaEntrega, List<EntregaCommand> entregas) {
 
     /** Una entrega del dia: un paciente, su direccion y las recetas que recibe. */
     public record EntregaCommand(
@@ -24,14 +20,8 @@ public record ProgramarProduccionCommand(
             String idDireccion,
             Double latitud,
             Double longitud,
-            List<RecetaCommand> recetas
-    ) {}
+            List<RecetaCommand> recetas) {}
 
     /** Una receta de la entrega con la porcion para ese paciente. */
-    public record RecetaCommand(
-            String idReceta,
-            String nombre,
-            String hora,
-            double porcionGramos
-    ) {}
+    public record RecetaCommand(String idReceta, String nombre, String hora, double porcionGramos) {}
 }

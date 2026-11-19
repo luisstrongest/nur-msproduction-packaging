@@ -1,12 +1,12 @@
 package com.nurticenter.produccion.domain.model.paquete;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * TEST UNITARIO - DireccionImpresa (copia inmutable de la direccion de BC3).
@@ -42,12 +42,14 @@ class DireccionImpresaTest {
     }
 
     @ParameterizedTest(name = "calle=[{0}] numero=[{1}] ciudad=[{2}] -> completa={3}")
-    @CsvSource(nullValues = "NULL", value = {
-            "Av. Mutualista, 450, Santa Cruz, true",
-            "'            ', 450, Santa Cruz, false",
-            "Av. Mutualista, '  ', Santa Cruz, false",
-            "Av. Mutualista, 450, '        ', false"
-    })
+    @CsvSource(
+            nullValues = "NULL",
+            value = {
+                "Av. Mutualista, 450, Santa Cruz, true",
+                "'            ', 450, Santa Cruz, false",
+                "Av. Mutualista, '  ', Santa Cruz, false",
+                "Av. Mutualista, 450, '        ', false"
+            })
     void estaCompletaExigeCalleNumeroYCiudad(String calle, String numero, String ciudad, boolean esperado) {
         DireccionImpresa direccion = new DireccionImpresa(calle, numero, "Edificio azul", ciudad);
 
@@ -57,11 +59,9 @@ class DireccionImpresaTest {
     @Test
     @DisplayName("formatoParaEtiqueta() incluye la referencia cuando existe")
     void formatoConReferencia() {
-        DireccionImpresa direccion =
-                new DireccionImpresa("Av. Mutualista", "450", "Edificio azul", "Santa Cruz");
+        DireccionImpresa direccion = new DireccionImpresa("Av. Mutualista", "450", "Edificio azul", "Santa Cruz");
 
-        assertThat(direccion.formatoParaEtiqueta())
-                .isEqualTo("Av. Mutualista 450, Ref: Edificio azul - Santa Cruz");
+        assertThat(direccion.formatoParaEtiqueta()).isEqualTo("Av. Mutualista 450, Ref: Edificio azul - Santa Cruz");
     }
 
     @Test

@@ -1,5 +1,18 @@
 package com.nurticenter.produccion.infrastructure.outbox;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.KafkaException;
 import org.junit.jupiter.api.DisplayName;
@@ -11,20 +24,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
-
-import java.nio.charset.StandardCharsets;
-import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * TEST UNITARIO CON MOCKS - OutboxRelay.
@@ -52,8 +51,13 @@ class OutboxRelayTest {
     }
 
     private static OutboxJpaEntity fila(String eventId, String key) {
-        return new OutboxJpaEntity(eventId, "bc4.PaqueteListo", "bc4.produccion.eventos", key,
-                "{\"eventId\":\"" + eventId + "\"}", AHORA.minusSeconds(5));
+        return new OutboxJpaEntity(
+                eventId,
+                "bc4.PaqueteListo",
+                "bc4.produccion.eventos",
+                key,
+                "{\"eventId\":\"" + eventId + "\"}",
+                AHORA.minusSeconds(5));
     }
 
     private static CompletableFuture<SendResult<String, String>> confirmado() {
@@ -80,7 +84,11 @@ class OutboxRelayTest {
             assertThat(registro.topic()).isEqualTo("bc4.produccion.eventos");
             assertThat(registro.key()).isEqualTo("p-1");
             assertThat(registro.value()).isEqualTo("{\"eventId\":\"e-1\"}");
-            assertThat(new String(registro.headers().lastHeader(OutboxRelay.CABECERA_NOMBRE).value(), StandardCharsets.UTF_8))
+            assertThat(new String(
+                            registro.headers()
+                                    .lastHeader(OutboxRelay.CABECERA_NOMBRE)
+                                    .value(),
+                            StandardCharsets.UTF_8))
                     .isEqualTo("bc4.PaqueteListo");
             assertThat(publicadas).isEqualTo(1);
             assertThat(pendiente.getPublicadoEn()).isEqualTo(AHORA);
@@ -195,7 +203,8 @@ class OutboxRelayTest {
         @Test
         @DisplayName("Borra las publicadas con mas antiguedad que la retencion (7 dias)")
         void borraLasPublicadasFueraDeLaRetencion() {
-            when(repositorio.borrarPublicadosAntesDe(Instant.parse("2026-10-15T21:15:00Z"))).thenReturn(4);
+            when(repositorio.borrarPublicadosAntesDe(Instant.parse("2026-10-15T21:15:00Z")))
+                    .thenReturn(4);
 
             assertThat(relay(5000).limpiarPublicados()).isEqualTo(4);
         }

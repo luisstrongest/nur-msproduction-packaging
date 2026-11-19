@@ -16,10 +16,9 @@ import java.util.Objects;
 public record CodigoIdentificacion(String valor, LocalDateTime generadoEn) {
 
     public CodigoIdentificacion {
-        Objects.requireNonNull(valor,       "El valor del codigo es obligatorio.");
-        Objects.requireNonNull(generadoEn,  "La fecha de generacion es obligatoria.");
-        if (valor.isBlank())
-            throw new IllegalArgumentException("El codigo no puede estar vacio.");
+        Objects.requireNonNull(valor, "El valor del codigo es obligatorio.");
+        Objects.requireNonNull(generadoEn, "La fecha de generacion es obligatoria.");
+        if (valor.isBlank()) throw new IllegalArgumentException("El codigo no puede estar vacio.");
     }
 
     /**
@@ -28,10 +27,7 @@ public record CodigoIdentificacion(String valor, LocalDateTime generadoEn) {
      * Ejemplo: "PKG-3F2A1B4C"
      */
     public static CodigoIdentificacion generar(PaqueteId paqueteId) {
-        String sufijo = paqueteId.valor()
-                .replace("-", "")
-                .substring(0, 8)
-                .toUpperCase();
+        String sufijo = paqueteId.valor().replace("-", "").substring(0, 8).toUpperCase();
         return new CodigoIdentificacion("PKG-" + sufijo, LocalDateTime.now());
     }
 

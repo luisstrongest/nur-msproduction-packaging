@@ -1,14 +1,13 @@
 package com.nurticenter.produccion.infrastructure.web.error;
 
 import com.nurticenter.produccion.domain.DomainException;
+import java.util.List;
+import java.util.NoSuchElementException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
-import java.util.List;
-import java.util.NoSuchElementException;
 
 /**
  * Traduce las excepciones del dominio y de la capa web a respuestas HTTP coherentes.
@@ -63,7 +62,6 @@ public class GlobalExceptionHandler {
     }
 
     private ResponseEntity<ApiError> build(HttpStatus status, String error, String mensaje) {
-        return ResponseEntity.status(status)
-                .body(ApiError.de(status.value(), error, mensaje, List.of()));
+        return ResponseEntity.status(status).body(ApiError.de(status.value(), error, mensaje, List.of()));
     }
 }

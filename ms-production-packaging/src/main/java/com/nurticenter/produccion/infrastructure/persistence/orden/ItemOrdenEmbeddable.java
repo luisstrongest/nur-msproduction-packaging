@@ -42,9 +42,14 @@ public class ItemOrdenEmbeddable {
         // requerido por JPA
     }
 
-    public ItemOrdenEmbeddable(String recetaId, String nombreReceta, int cantidadTotal,
-                               EstadoItem estado, double porcionCantidad,
-                               UnidadMedida porcionUnidad, String porcionDescripcion) {
+    public ItemOrdenEmbeddable(
+            String recetaId,
+            String nombreReceta,
+            int cantidadTotal,
+            EstadoItem estado,
+            double porcionCantidad,
+            UnidadMedida porcionUnidad,
+            String porcionDescripcion) {
         this.recetaId = recetaId;
         this.nombreReceta = nombreReceta;
         this.cantidadTotal = cantidadTotal;
@@ -54,11 +59,31 @@ public class ItemOrdenEmbeddable {
         this.porcionDescripcion = porcionDescripcion;
     }
 
-    public String getRecetaId()            { return recetaId; }
-    public String getNombreReceta()        { return nombreReceta; }
-    public int getCantidadTotal()          { return cantidadTotal; }
-    public EstadoItem getEstado()          { return estado; }
-    public double getPorcionCantidad()     { return porcionCantidad; }
-    public UnidadMedida getPorcionUnidad() { return porcionUnidad; }
-    public String getPorcionDescripcion()  { return porcionDescripcion; }
+    public String getRecetaId() {
+        return recetaId;
+    }
+
+    public String getNombreReceta() {
+        return nombreReceta;
+    }
+
+    public int getCantidadTotal() {
+        return cantidadTotal;
+    }
+
+    public EstadoItem getEstado() {
+        return estado;
+    }
+
+    public double getPorcionCantidad() {
+        return porcionCantidad;
+    }
+
+    public UnidadMedida getPorcionUnidad() {
+        return porcionUnidad;
+    }
+
+    public String getPorcionDescripcion() {
+        return porcionDescripcion;
+    }
 }

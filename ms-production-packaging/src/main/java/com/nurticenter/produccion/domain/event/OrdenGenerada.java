@@ -16,13 +16,11 @@ import java.time.LocalDateTime;
  * Contiene solo los datos necesarios para los consumidores;
  * NO expone la lista de items ni los detalles internos de la orden.
  */
-public record OrdenGenerada(
-        String ordenId,
-        LocalDate fechaProduccion,
-        int totalItems,
-        LocalDateTime occurredAt
-) implements DomainEvent {
+public record OrdenGenerada(String ordenId, LocalDate fechaProduccion, int totalItems, LocalDateTime occurredAt)
+        implements DomainEvent {
 
     @Override
-    public String agregadoId() { return ordenId; }
+    public String agregadoId() {
+        return ordenId;
+    }
 }

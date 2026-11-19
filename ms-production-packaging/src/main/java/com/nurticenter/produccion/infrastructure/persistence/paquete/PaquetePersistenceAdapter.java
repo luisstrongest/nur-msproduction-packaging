@@ -5,11 +5,10 @@ import com.nurticenter.produccion.domain.model.paquete.PacienteId;
 import com.nurticenter.produccion.domain.model.paquete.PaqueteEtiquetado;
 import com.nurticenter.produccion.domain.model.paquete.PaqueteId;
 import com.nurticenter.produccion.domain.repository.PaqueteEtiquetadoRepository;
-import org.springframework.stereotype.Repository;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.stereotype.Repository;
 
 /**
  * ADAPTADOR DE PERSISTENCIA - implementa el puerto PaqueteEtiquetadoRepository.

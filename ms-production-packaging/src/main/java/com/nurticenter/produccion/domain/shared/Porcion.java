@@ -14,9 +14,8 @@ import java.util.Objects;
 public record Porcion(double cantidad, UnidadMedida unidad, String descripcion) {
 
     public Porcion {
-        if (cantidad <= 0)
-            throw new IllegalArgumentException("La cantidad de la porcion debe ser positiva.");
-        Objects.requireNonNull(unidad,      "La unidad de medida es obligatoria.");
+        if (cantidad <= 0) throw new IllegalArgumentException("La cantidad de la porcion debe ser positiva.");
+        Objects.requireNonNull(unidad, "La unidad de medida es obligatoria.");
         Objects.requireNonNull(descripcion, "La descripcion es obligatoria.");
     }
 
@@ -28,8 +27,7 @@ public record Porcion(double cantidad, UnidadMedida unidad, String descripcion) 
      * @return nueva Porcion con la cantidad total acumulada
      */
     public Porcion multiplicar(int numeroPacientes) {
-        if (numeroPacientes <= 0)
-            throw new IllegalArgumentException("El numero de pacientes debe ser mayor a cero.");
+        if (numeroPacientes <= 0) throw new IllegalArgumentException("El numero de pacientes debe ser mayor a cero.");
         return new Porcion(this.cantidad * numeroPacientes, this.unidad, this.descripcion);
     }
 

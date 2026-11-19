@@ -1,7 +1,12 @@
 package com.nurticenter.produccion.infrastructure.web.error;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+
 import com.nurticenter.produccion.domain.model.orden.OrdenSinItemsException;
 import com.nurticenter.produccion.domain.model.paquete.EtiquetaSinEnvasadoException;
+import java.util.List;
+import java.util.NoSuchElementException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,12 +18,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-
-import java.util.List;
-import java.util.NoSuchElementException;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
 
 /**
  * TEST UNITARIO - GlobalExceptionHandler.
@@ -61,8 +60,7 @@ class GlobalExceptionHandlerTest {
     @Test
     @DisplayName("Cualquier subclase de DomainException recibe el mismo tratamiento")
     void otraExcepcionDeDominioTambienEsConflicto() {
-        ResponseEntity<ApiError> respuesta =
-                handler.handleDomain(new EtiquetaSinEnvasadoException("Falta envasar."));
+        ResponseEntity<ApiError> respuesta = handler.handleDomain(new EtiquetaSinEnvasadoException("Falta envasar."));
 
         assertThat(respuesta.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
     }
@@ -91,26 +89,30 @@ class GlobalExceptionHandlerTest {
     @DisplayName("IllegalArgumentException / NullPointerException -> 400 BAD REQUEST")
     void datosInvalidosSonBadRequest() {
         assertThat(handler.handleBadInput(new IllegalArgumentException("unidad invalida"))
-                .getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+                        .getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(handler.handleBadInput(new NullPointerException("campo obligatorio"))
-                .getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+                        .getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
     @Test
     @DisplayName("Errores de @Valid -> 400 con el detalle campo a campo")
     void validacionDeDtosDevuelveElDetalle() {
         given(validacionEx.getBindingResult()).willReturn(bindingResult);
-        given(bindingResult.getFieldErrors()).willReturn(List.of(
-                new FieldError("generarOrdenRequest", "fechaProduccion", "fechaProduccion es obligatoria"),
-                new FieldError("generarOrdenRequest", "items", "La orden debe tener al menos un item")));
+        given(bindingResult.getFieldErrors())
+                .willReturn(List.of(
+                        new FieldError("generarOrdenRequest", "fechaProduccion", "fechaProduccion es obligatoria"),
+                        new FieldError("generarOrdenRequest", "items", "La orden debe tener al menos un item")));
 
         ResponseEntity<ApiError> respuesta = handler.handleValidation(validacionEx);
 
         assertThat(respuesta.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(respuesta.getBody().error()).isEqualTo("Validacion fallida");
-        assertThat(respuesta.getBody().detalles()).containsExactly(
-                "fechaProduccion: fechaProduccion es obligatoria",
-                "items: La orden debe tener al menos un item");
+        assertThat(respuesta.getBody().detalles())
+                .containsExactly(
+                        "fechaProduccion: fechaProduccion es obligatoria",
+                        "items: La orden debe tener al menos un item");
     }
 
     @Test

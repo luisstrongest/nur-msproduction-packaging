@@ -16,11 +16,8 @@ import org.springframework.kafka.config.TopicBuilder;
 public class KafkaConfig {
 
     @Bean
-    NewTopic topicEventosProduccion(@Value("${app.kafka.topic}") String topic,
-                                    @Value("${app.kafka.partitions:3}") int particiones) {
-        return TopicBuilder.name(topic)
-                .partitions(particiones)
-                .replicas(1)
-                .build();
+    NewTopic topicEventosProduccion(
+            @Value("${app.kafka.topic}") String topic, @Value("${app.kafka.partitions:3}") int particiones) {
+        return TopicBuilder.name(topic).partitions(particiones).replicas(1).build();
     }
 }

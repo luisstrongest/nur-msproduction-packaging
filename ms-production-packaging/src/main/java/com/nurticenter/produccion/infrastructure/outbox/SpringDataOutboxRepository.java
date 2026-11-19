@@ -1,12 +1,11 @@
 package com.nurticenter.produccion.infrastructure.outbox;
 
+import java.time.Instant;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
-import java.time.Instant;
-import java.util.List;
 
 public interface SpringDataOutboxRepository extends JpaRepository<OutboxJpaEntity, Long> {
 
@@ -15,13 +14,16 @@ public interface SpringDataOutboxRepository extends JpaRepository<OutboxJpaEntit
      * filas hasta el fin de la transaccion. SKIP LOCKED salta las que ya tomo otra
      * replica de BC4: dos instancias nunca publican la misma fila.
      */
-    @Query(value = """
+    @Query(
+            value =
+                    """
             SELECT * FROM outbox
             WHERE publicado_en IS NULL
             ORDER BY id
             LIMIT :lote
             FOR UPDATE SKIP LOCKED
-            """, nativeQuery = true)
+            """,
+            nativeQuery = true)
     List<OutboxJpaEntity> bloquearPendientes(@Param("lote") int lote);
 
     List<OutboxJpaEntity> findByMessageKeyOrderByIdAsc(String messageKey);

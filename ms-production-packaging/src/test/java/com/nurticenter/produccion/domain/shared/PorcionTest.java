@@ -1,14 +1,14 @@
 package com.nurticenter.produccion.domain.shared;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * TEST UNITARIO - Value Object Porcion.
@@ -33,8 +33,7 @@ class PorcionTest {
 
         @Test
         void rechazaUnidadNula() {
-            assertThatThrownBy(() -> new Porcion(250, null, "Sopa"))
-                    .isInstanceOf(NullPointerException.class);
+            assertThatThrownBy(() -> new Porcion(250, null, "Sopa")).isInstanceOf(NullPointerException.class);
         }
 
         @Test
@@ -64,7 +63,7 @@ class PorcionTest {
             Porcion total = individual.multiplicar(12);
 
             assertThat(total.cantidad()).isEqualTo(3000);
-            assertThat(individual.cantidad()).isEqualTo(250);   // el VO es inmutable
+            assertThat(individual.cantidad()).isEqualTo(250); // el VO es inmutable
             assertThat(total).isNotSameAs(individual);
         }
 
@@ -92,11 +91,7 @@ class PorcionTest {
     class Formato {
 
         @ParameterizedTest(name = "{0} {1} -> {2}")
-        @CsvSource({
-                "250, GRAMOS,     250 g",
-                "200, MILILITROS, 200 ml",
-                "1,   UNIDADES,   1 u"
-        })
+        @CsvSource({"250, GRAMOS,     250 g", "200, MILILITROS, 200 ml", "1,   UNIDADES,   1 u"})
         void formateaCantidadYSimbolo(double cantidad, UnidadMedida unidad, String esperado) {
             Porcion porcion = new Porcion(cantidad, unidad, "irrelevante");
 

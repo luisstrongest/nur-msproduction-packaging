@@ -1,5 +1,11 @@
 package com.nurticenter.produccion.infrastructure.web.paquete;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
+
 import com.nurticenter.produccion.application.paquete.PaqueteApplicationService;
 import com.nurticenter.produccion.application.paquete.dto.CrearPaqueteCommand;
 import com.nurticenter.produccion.application.paquete.dto.GenerarEtiquetaCommand;
@@ -13,6 +19,9 @@ import com.nurticenter.produccion.domain.model.paquete.PaqueteId;
 import com.nurticenter.produccion.infrastructure.web.paquete.dto.CrearPaqueteRequest;
 import com.nurticenter.produccion.infrastructure.web.paquete.dto.GenerarEtiquetaRequest;
 import com.nurticenter.produccion.infrastructure.web.paquete.dto.PaqueteResponse;
+import java.beans.PropertyEditor;
+import java.time.LocalDateTime;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,16 +31,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.bind.WebDataBinder;
-
-import java.beans.PropertyEditor;
-import java.time.LocalDateTime;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
 
 /**
  * TEST UNITARIO CON MOCKS - PaqueteController.
@@ -73,8 +72,7 @@ class PaqueteControllerTest {
     @Test
     @DisplayName("POST /paquetes traduce el request a comando")
     void crearTraduceElRequestAComando() {
-        given(servicio.crearPaquete(any()))
-                .willReturn(paquete(EstadoPaquete.ENVASADO_PENDIENTE, null));
+        given(servicio.crearPaquete(any())).willReturn(paquete(EstadoPaquete.ENVASADO_PENDIENTE, null));
 
         PaqueteResponse respuesta = controller.crear(new CrearPaqueteRequest(PACIENTE_ID, ORDEN_ID));
 
@@ -84,7 +82,7 @@ class PaqueteControllerTest {
 
         assertThat(respuesta.id()).isEqualTo(PAQUETE_ID);
         assertThat(respuesta.estado()).isEqualTo("ENVASADO_PENDIENTE");
-        assertThat(respuesta.etiqueta()).isNull();   // aun no esta etiquetado
+        assertThat(respuesta.etiqueta()).isNull(); // aun no esta etiquetado
     }
 
     @Test
@@ -99,8 +97,7 @@ class PaqueteControllerTest {
         assertThat(respuesta.estado()).isEqualTo("LISTO");
         assertThat(respuesta.etiqueta()).isNotNull();
         assertThat(respuesta.etiqueta().nombrePaciente()).isEqualTo("Ana Perez");
-        assertThat(respuesta.etiqueta().direccion())
-                .isEqualTo("Av. Mutualista 450, Ref: Edificio azul - Santa Cruz");
+        assertThat(respuesta.etiqueta().direccion()).isEqualTo("Av. Mutualista 450, Ref: Edificio azul - Santa Cruz");
         assertThat(respuesta.etiqueta().codigoIdentificacion()).isEqualTo("PKG-ABC12345");
         assertThat(respuesta.etiqueta().fechaGeneracion()).isEqualTo(GENERADO_EN);
     }
@@ -130,8 +127,10 @@ class PaqueteControllerTest {
         given(servicio.listarListosPendientesDeTransferencia())
                 .willReturn(List.of(paquete(EstadoPaquete.LISTO, etiqueta())));
 
-        assertThat(controller.listar(null, null)).singleElement()
-                .extracting(PaqueteResponse::estado).isEqualTo("LISTO");
+        assertThat(controller.listar(null, null))
+                .singleElement()
+                .extracting(PaqueteResponse::estado)
+                .isEqualTo("LISTO");
         verify(servicio).listarListosPendientesDeTransferencia();
     }
 
@@ -149,8 +148,9 @@ class PaqueteControllerTest {
         given(servicio.generarEtiqueta(eq(PAQUETE_ID), any()))
                 .willReturn(paquete(EstadoPaquete.ETIQUETADO, etiqueta()));
 
-        PaqueteResponse respuesta = controller.etiquetar(PAQUETE_ID, new GenerarEtiquetaRequest(
-                "Ana Perez", "Av. Mutualista", "450", "Edificio azul", "Santa Cruz"));
+        PaqueteResponse respuesta = controller.etiquetar(
+                PAQUETE_ID,
+                new GenerarEtiquetaRequest("Ana Perez", "Av. Mutualista", "450", "Edificio azul", "Santa Cruz"));
 
         verify(servicio).generarEtiqueta(eq(PAQUETE_ID), etiquetaCaptor.capture());
         GenerarEtiquetaCommand comando = etiquetaCaptor.getValue();

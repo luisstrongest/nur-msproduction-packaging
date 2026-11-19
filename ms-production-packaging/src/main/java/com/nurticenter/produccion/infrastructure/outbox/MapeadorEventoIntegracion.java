@@ -8,7 +8,6 @@ import com.nurticenter.produccion.domain.event.OrdenGenerada;
 import com.nurticenter.produccion.domain.event.PaqueteListo;
 import com.nurticenter.produccion.domain.model.orden.OrigenCalendario;
 import com.nurticenter.produccion.domain.model.paquete.DestinoEntrega;
-
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -52,12 +51,16 @@ public class MapeadorEventoIntegracion {
     }
 
     /** Mensaje listo para guardar en el outbox. */
-    public record MensajeIntegracion(String eventId, String eventName, String key, String json) {
-    }
+    public record MensajeIntegracion(String eventId, String eventName, String key, String json) {}
 
-    record Sobre(String eventId, String eventName, String eventVersion, String occurredOn,
-                 String source, String correlationId, Map<String, Object> data) {
-    }
+    record Sobre(
+            String eventId,
+            String eventName,
+            String eventVersion,
+            String occurredOn,
+            String source,
+            String correlationId,
+            Map<String, Object> data) {}
 
     public MensajeIntegracion mapear(DomainEvent evento, String correlationId) {
         String eventId = UUID.randomUUID().toString();
@@ -70,8 +73,8 @@ public class MapeadorEventoIntegracion {
                 correlationId,
                 datos(evento));
         try {
-            return new MensajeIntegracion(eventId, evento.nombreEvento(), evento.agregadoId(),
-                    objectMapper.writeValueAsString(sobre));
+            return new MensajeIntegracion(
+                    eventId, evento.nombreEvento(), evento.agregadoId(), objectMapper.writeValueAsString(sobre));
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("No se pudo serializar " + evento.nombreEvento(), e);
         }
@@ -94,9 +97,13 @@ public class MapeadorEventoIntegracion {
             case OrdenCompletada e -> {
                 Optional<OrigenCalendario> origen = Optional.ofNullable(e.origen());
                 data.put("idOrdenProduccion", e.ordenId());
-                data.put("idCalendario", origen.map(OrigenCalendario::idCalendario).orElse(null));
+                data.put(
+                        "idCalendario",
+                        origen.map(OrigenCalendario::idCalendario).orElse(null));
                 data.put("fechaProduccion", e.fechaProduccion().toString());
-                data.put("fechaEntrega", origen.map(o -> o.fechaEntrega().toString()).orElse(null));
+                data.put(
+                        "fechaEntrega",
+                        origen.map(o -> o.fechaEntrega().toString()).orElse(null));
                 data.put("totalRecetasPreparadas", e.totalRecetasPreparadas());
                 data.put("totalPaquetes", e.paqueteIds().size());
                 data.put("paquetesIds", e.paqueteIds());
@@ -138,7 +145,8 @@ public class MapeadorEventoIntegracion {
 
     /** Fecha y hora en hora de Bolivia, p. ej. 2026-10-22T21:40:00-04:00. */
     private String conZona(LocalDateTime momento) {
-        return momento.truncatedTo(ChronoUnit.SECONDS).atZone(zonaDelDominio)
+        return momento.truncatedTo(ChronoUnit.SECONDS)
+                .atZone(zonaDelDominio)
                 .withZoneSameInstant(ZONA_PUBLICADA)
                 .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
     }

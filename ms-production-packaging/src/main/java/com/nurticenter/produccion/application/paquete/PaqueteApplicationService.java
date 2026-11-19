@@ -13,11 +13,10 @@ import com.nurticenter.produccion.domain.model.paquete.PaqueteEtiquetado;
 import com.nurticenter.produccion.domain.model.paquete.PaqueteId;
 import com.nurticenter.produccion.domain.repository.OrdenDeProduccionRepository;
 import com.nurticenter.produccion.domain.repository.PaqueteEtiquetadoRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 import java.util.NoSuchElementException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * SERVICIO DE APLICACION - Paquete Etiquetado
@@ -35,9 +34,10 @@ public class PaqueteApplicationService {
     private final OrdenDeProduccionRepository ordenRepository;
     private final EventPublisher eventPublisher;
 
-    public PaqueteApplicationService(PaqueteEtiquetadoRepository paqueteRepository,
-                                     OrdenDeProduccionRepository ordenRepository,
-                                     EventPublisher eventPublisher) {
+    public PaqueteApplicationService(
+            PaqueteEtiquetadoRepository paqueteRepository,
+            OrdenDeProduccionRepository ordenRepository,
+            EventPublisher eventPublisher) {
         this.paqueteRepository = paqueteRepository;
         this.ordenRepository = ordenRepository;
         this.eventPublisher = eventPublisher;
@@ -51,12 +51,12 @@ public class PaqueteApplicationService {
      */
     @Transactional
     public PaqueteEtiquetado crearPaquete(CrearPaqueteCommand comando) {
-        OrdenDeProduccion orden = ordenRepository.buscarPorId(OrdenId.de(comando.ordenId()))
-                .orElseThrow(() -> new NoSuchElementException(
-                        "No existe una OrdenDeProduccion con id " + comando.ordenId()));
+        OrdenDeProduccion orden = ordenRepository
+                .buscarPorId(OrdenId.de(comando.ordenId()))
+                .orElseThrow(() ->
+                        new NoSuchElementException("No existe una OrdenDeProduccion con id " + comando.ordenId()));
 
-        PaqueteEtiquetado paquete = PaqueteEtiquetado.crear(
-                PacienteId.de(comando.pacienteId()), comando.ordenId());
+        PaqueteEtiquetado paquete = PaqueteEtiquetado.crear(PacienteId.de(comando.pacienteId()), comando.ordenId());
         paqueteRepository.guardar(paquete);
 
         // La orden lleva el registro de los paquetes generados.
@@ -82,10 +82,9 @@ public class PaqueteApplicationService {
     public PaqueteEtiquetado generarEtiqueta(String paqueteId, GenerarEtiquetaCommand comando) {
         PaqueteEtiquetado paquete = cargar(paqueteId);
 
-        DireccionImpresa direccion = new DireccionImpresa(
-                comando.calle(), comando.numero(), comando.referencia(), comando.ciudad());
-        DatosPaciente datos = new DatosPaciente(
-                paquete.pacienteId(), comando.nombreCompleto(), direccion);
+        DireccionImpresa direccion =
+                new DireccionImpresa(comando.calle(), comando.numero(), comando.referencia(), comando.ciudad());
+        DatosPaciente datos = new DatosPaciente(paquete.pacienteId(), comando.nombreCompleto(), direccion);
 
         paquete.generarEtiqueta(datos);
         paqueteRepository.guardar(paquete);
@@ -128,8 +127,8 @@ public class PaqueteApplicationService {
     // -- Helpers --------------------------------------------------------------------
 
     private PaqueteEtiquetado cargar(String paqueteId) {
-        return paqueteRepository.buscarPorId(PaqueteId.de(paqueteId))
-                .orElseThrow(() -> new NoSuchElementException(
-                        "No existe un PaqueteEtiquetado con id " + paqueteId));
+        return paqueteRepository
+                .buscarPorId(PaqueteId.de(paqueteId))
+                .orElseThrow(() -> new NoSuchElementException("No existe un PaqueteEtiquetado con id " + paqueteId));
     }
 }

@@ -2,12 +2,11 @@ package com.nurticenter.produccion.infrastructure.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nurticenter.produccion.infrastructure.outbox.MapeadorEventoIntegracion;
+import java.time.Clock;
+import java.time.ZoneId;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
-
-import java.time.Clock;
-import java.time.ZoneId;
 
 /**
  * Transactional outbox: el escritor guarda siempre los eventos en la tabla

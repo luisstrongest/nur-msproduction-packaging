@@ -4,11 +4,10 @@ import com.nurticenter.produccion.domain.model.orden.EstadoOrden;
 import com.nurticenter.produccion.domain.model.orden.OrdenDeProduccion;
 import com.nurticenter.produccion.domain.model.orden.OrdenId;
 import com.nurticenter.produccion.domain.repository.OrdenDeProduccionRepository;
-import org.springframework.stereotype.Repository;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.stereotype.Repository;
 
 /**
  * ADAPTADOR DE PERSISTENCIA - implementa el puerto OrdenDeProduccionRepository.

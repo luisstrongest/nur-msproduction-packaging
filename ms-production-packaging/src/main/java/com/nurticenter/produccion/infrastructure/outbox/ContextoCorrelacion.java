@@ -1,9 +1,8 @@
 package com.nurticenter.produccion.infrastructure.outbox;
 
-import org.springframework.stereotype.Component;
-
 import java.util.Optional;
 import java.util.function.Supplier;
+import org.springframework.stereotype.Component;
 
 /**
  * correlationId del evento de integracion que se esta procesando en este hilo.

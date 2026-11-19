@@ -1,13 +1,12 @@
 package com.nurticenter.produccion.infrastructure.outbox;
 
 import com.nurticenter.produccion.domain.event.DomainEvent;
+import java.time.Clock;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Clock;
 
 /**
  * TRANSACTIONAL OUTBOX - escritura.
@@ -41,12 +40,13 @@ public class OutboxEventWriter {
     private final Clock reloj;
     private final String topic;
 
-    public OutboxEventWriter(SpringDataOutboxRepository repositorio,
-                             SpringDataCorrelacionOrdenRepository correlaciones,
-                             ContextoCorrelacion contexto,
-                             MapeadorEventoIntegracion mapeador,
-                             Clock reloj,
-                             @Value("${app.kafka.topic}") String topic) {
+    public OutboxEventWriter(
+            SpringDataOutboxRepository repositorio,
+            SpringDataCorrelacionOrdenRepository correlaciones,
+            ContextoCorrelacion contexto,
+            MapeadorEventoIntegracion mapeador,
+            Clock reloj,
+            @Value("${app.kafka.topic}") String topic) {
         this.repositorio = repositorio;
         this.correlaciones = correlaciones;
         this.contexto = contexto;
@@ -60,20 +60,14 @@ public class OutboxEventWriter {
     public void guardar(DomainEvent evento) {
         var mensaje = mapeador.mapear(evento, correlacionDe(MapeadorEventoIntegracion.ordenDe(evento)));
         repositorio.save(new OutboxJpaEntity(
-                mensaje.eventId(),
-                mensaje.eventName(),
-                topic,
-                mensaje.key(),
-                mensaje.json(),
-                reloj.instant()));
+                mensaje.eventId(), mensaje.eventName(), topic, mensaje.key(), mensaje.json(), reloj.instant()));
     }
 
     private String correlacionDe(String ordenId) {
-        return contexto.actual()
-                .map(entrante -> asociar(ordenId, entrante))
-                .orElseGet(() -> correlaciones.findById(ordenId)
-                        .map(CorrelacionOrdenJpaEntity::getCorrelationId)
-                        .orElse(MapeadorEventoIntegracion.PREFIJO_CORRELACION + ordenId));
+        return contexto.actual().map(entrante -> asociar(ordenId, entrante)).orElseGet(() -> correlaciones
+                .findById(ordenId)
+                .map(CorrelacionOrdenJpaEntity::getCorrelationId)
+                .orElse(MapeadorEventoIntegracion.PREFIJO_CORRELACION + ordenId));
     }
 
     private String asociar(String ordenId, String correlationId) {

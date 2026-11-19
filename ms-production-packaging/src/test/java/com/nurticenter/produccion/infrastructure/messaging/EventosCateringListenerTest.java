@@ -1,7 +1,15 @@
 package com.nurticenter.produccion.infrastructure.messaging;
 
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nurticenter.produccion.domain.model.orden.OrdenSinItemsException;
+import java.nio.charset.StandardCharsets;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -12,15 +20,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataAccessResourceFailureException;
-
-import java.nio.charset.StandardCharsets;
-
-import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * TEST UNITARIO CON MOCKS - EventosCateringListener.
@@ -85,11 +84,12 @@ class EventosCateringListenerTest {
     @ValueSource(strings = {"argumento", "estado", "dominio"})
     @DisplayName("Un rechazo de negocio o un mensaje invalido se registra y no detiene el listener")
     void unRechazoNoDetieneElListener(String tipo) {
-        RuntimeException rechazo = switch (tipo) {
-            case "argumento" -> new IllegalArgumentException("Falta el campo idCalendario");
-            case "estado" -> new IllegalStateException("Ya existe una orden");
-            default -> new OrdenSinItemsException("sin items");
-        };
+        RuntimeException rechazo =
+                switch (tipo) {
+                    case "argumento" -> new IllegalArgumentException("Falta el campo idCalendario");
+                    case "estado" -> new IllegalStateException("Ya existe una orden");
+                    default -> new OrdenSinItemsException("sin items");
+                };
         when(consumidor.procesar(CALENDARIO)).thenThrow(rechazo);
 
         assertThatCode(() -> listener.recibir(registro(CALENDARIO, "bc3.CalendarioConsolidadoCerrado")))

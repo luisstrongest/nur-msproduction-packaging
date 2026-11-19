@@ -7,5 +7,7 @@ import com.nurticenter.produccion.domain.DomainException;
  * Invariante: una orden completada es inmutable.
  */
 public class OrdenYaCompletadaException extends DomainException {
-    public OrdenYaCompletadaException(String message) { super(message); }
+    public OrdenYaCompletadaException(String message) {
+        super(message);
+    }
 }

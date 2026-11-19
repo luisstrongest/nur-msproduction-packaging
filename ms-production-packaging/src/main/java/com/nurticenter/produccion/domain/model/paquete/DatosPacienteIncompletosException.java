@@ -7,5 +7,7 @@ import com.nurticenter.produccion.domain.DomainException;
  * son insuficientes para generar una Etiqueta valida.
  */
 public class DatosPacienteIncompletosException extends DomainException {
-    public DatosPacienteIncompletosException(String message) { super(message); }
+    public DatosPacienteIncompletosException(String message) {
+        super(message);
+    }
 }

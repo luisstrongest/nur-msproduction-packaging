@@ -1,5 +1,11 @@
 package com.nurticenter.produccion.infrastructure.outbox;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nurticenter.produccion.domain.event.DomainEvent;
@@ -9,20 +15,13 @@ import com.nurticenter.produccion.domain.event.PaqueteListo;
 import com.nurticenter.produccion.domain.model.orden.OrigenCalendario;
 import com.nurticenter.produccion.domain.model.paquete.DestinoEntrega;
 import com.nurticenter.produccion.domain.model.paquete.DireccionImpresa;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 /**
  * TEST UNITARIO - MapeadorEventoIntegracion.
@@ -38,8 +37,8 @@ class MapeadorEventoIntegracionTest {
     private static final String CORRELACION = "corr-entrega-2026-10-23";
     private static final DireccionImpresa DIRECCION =
             new DireccionImpresa("Av. Cristo Redentor", "#1450", "Frente al Banco Union", "Santa Cruz");
-    private static final DestinoEntrega DESTINO = new DestinoEntrega(
-            "CD-70011", "SUS-501", LocalDate.of(2026, 10, 23), "DIR-58", -17.7612, -63.1825, 4);
+    private static final DestinoEntrega DESTINO =
+            new DestinoEntrega("CD-70011", "SUS-501", LocalDate.of(2026, 10, 23), "DIR-58", -17.7612, -63.1825, 4);
 
     private final ObjectMapper json = new ObjectMapper();
     private final MapeadorEventoIntegracion mapeador = new MapeadorEventoIntegracion(json, ZoneOffset.UTC);
@@ -50,9 +49,12 @@ class MapeadorEventoIntegracionTest {
         var mensaje = mapeador.mapear(ordenGenerada(), CORRELACION);
 
         JsonNode sobre = json.readTree(mensaje.json());
-        assertThat(sobre.fieldNames()).toIterable()
-                .containsExactly("eventId", "eventName", "eventVersion", "occurredOn", "source", "correlationId", "data");
-        assertThat(sobre.path("eventId").asText()).isEqualTo(mensaje.eventId())
+        assertThat(sobre.fieldNames())
+                .toIterable()
+                .containsExactly(
+                        "eventId", "eventName", "eventVersion", "occurredOn", "source", "correlationId", "data");
+        assertThat(sobre.path("eventId").asText())
+                .isEqualTo(mensaje.eventId())
                 .matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
         assertThat(sobre.path("eventName").asText()).isEqualTo("bc4.OrdenGenerada");
         assertThat(sobre.path("eventVersion").asText()).isEqualTo("1.0");
@@ -82,7 +84,8 @@ class MapeadorEventoIntegracionTest {
         JsonNode data = json.readTree(mensaje.json()).path("data");
         assertThat(mensaje.key()).isEqualTo("orden-1");
         assertThat(mensaje.eventName()).isEqualTo("bc4.OrdenGenerada");
-        assertThat(data.fieldNames()).toIterable()
+        assertThat(data.fieldNames())
+                .toIterable()
                 .containsExactly("idOrdenProduccion", "fechaProduccion", "totalItems");
         assertThat(data.path("idOrdenProduccion").asText()).isEqualTo("orden-1");
         assertThat(data.path("fechaProduccion").asText()).isEqualTo("2026-10-22");
@@ -93,17 +96,29 @@ class MapeadorEventoIntegracionTest {
     @DisplayName("OrdenCompletada de un calendario: data con todos los campos del contrato")
     void mapeaOrdenCompletadaDeUnCalendario() throws Exception {
         var mapeadorBolivia = new MapeadorEventoIntegracion(json, ZoneId.of("America/La_Paz"));
-        var evento = new OrdenCompletada("orden-1", LocalDate.of(2026, 10, 22),
-                new OrigenCalendario("CAL-20261023", LocalDate.of(2026, 10, 23)), 8,
-                List.of("p-1", "p-2"), LocalDateTime.of(2026, 10, 22, 21, 40, 0, 123_000_000));
+        var evento = new OrdenCompletada(
+                "orden-1",
+                LocalDate.of(2026, 10, 22),
+                new OrigenCalendario("CAL-20261023", LocalDate.of(2026, 10, 23)),
+                8,
+                List.of("p-1", "p-2"),
+                LocalDateTime.of(2026, 10, 22, 21, 40, 0, 123_000_000));
 
         var mensaje = mapeadorBolivia.mapear(evento, CORRELACION);
 
         JsonNode data = json.readTree(mensaje.json()).path("data");
         assertThat(mensaje.key()).isEqualTo("orden-1");
-        assertThat(data.fieldNames()).toIterable().containsExactly(
-                "idOrdenProduccion", "idCalendario", "fechaProduccion", "fechaEntrega",
-                "totalRecetasPreparadas", "totalPaquetes", "paquetesIds", "fechaCierre");
+        assertThat(data.fieldNames())
+                .toIterable()
+                .containsExactly(
+                        "idOrdenProduccion",
+                        "idCalendario",
+                        "fechaProduccion",
+                        "fechaEntrega",
+                        "totalRecetasPreparadas",
+                        "totalPaquetes",
+                        "paquetesIds",
+                        "fechaCierre");
         assertThat(data.path("idOrdenProduccion").asText()).isEqualTo("orden-1");
         assertThat(data.path("idCalendario").asText()).isEqualTo("CAL-20261023");
         assertThat(data.path("fechaProduccion").asText()).isEqualTo("2026-10-22");
@@ -119,7 +134,8 @@ class MapeadorEventoIntegracionTest {
     void mapeaOrdenCompletadaSinCalendario() throws Exception {
         var evento = new OrdenCompletada("orden-1", LocalDate.of(2026, 10, 22), null, 5, List.of(), OCURRIDO);
 
-        JsonNode data = json.readTree(mapeador.mapear(evento, CORRELACION).json()).path("data");
+        JsonNode data =
+                json.readTree(mapeador.mapear(evento, CORRELACION).json()).path("data");
 
         assertThat(data.has("idCalendario")).isTrue();
         assertThat(data.path("idCalendario").isNull()).isTrue();
@@ -131,16 +147,26 @@ class MapeadorEventoIntegracionTest {
     @Test
     @DisplayName("PaqueteListo de un calendario: key = paquete y data con destino, etiqueta y direccion")
     void mapeaPaqueteListoDeUnCalendario() throws Exception {
-        var evento = new PaqueteListo("p-1", "orden-1", "PAC-1024", "PKG-ABC12345", "Juan Perez Rojas",
-                DIRECCION, DESTINO, OCURRIDO);
+        var evento = new PaqueteListo(
+                "p-1", "orden-1", "PAC-1024", "PKG-ABC12345", "Juan Perez Rojas", DIRECCION, DESTINO, OCURRIDO);
 
         var mensaje = mapeador.mapear(evento, CORRELACION);
 
         JsonNode data = json.readTree(mensaje.json()).path("data");
         assertThat(mensaje.key()).isEqualTo("p-1");
-        assertThat(data.fieldNames()).toIterable().containsExactly(
-                "idPaquete", "etiqueta", "idOrdenProduccion", "idCalendarioDia", "idSuscripcion",
-                "idPaciente", "nombrePaciente", "fechaEntrega", "direccionEntrega", "nroPorciones");
+        assertThat(data.fieldNames())
+                .toIterable()
+                .containsExactly(
+                        "idPaquete",
+                        "etiqueta",
+                        "idOrdenProduccion",
+                        "idCalendarioDia",
+                        "idSuscripcion",
+                        "idPaciente",
+                        "nombrePaciente",
+                        "fechaEntrega",
+                        "direccionEntrega",
+                        "nroPorciones");
         assertThat(data.path("idPaquete").asText()).isEqualTo("p-1");
         assertThat(data.path("etiqueta").asText()).isEqualTo("PKG-ABC12345");
         assertThat(data.path("idOrdenProduccion").asText()).isEqualTo("orden-1");
@@ -151,7 +177,8 @@ class MapeadorEventoIntegracionTest {
         assertThat(data.path("fechaEntrega").asText()).isEqualTo("2026-10-23");
         assertThat(data.path("nroPorciones").asInt()).isEqualTo(4);
         JsonNode direccion = data.path("direccionEntrega");
-        assertThat(direccion.fieldNames()).toIterable()
+        assertThat(direccion.fieldNames())
+                .toIterable()
                 .containsExactly("idDireccion", "direccion", "referencia", "ciudad", "latitud", "longitud");
         assertThat(direccion.path("idDireccion").asText()).isEqualTo("DIR-58");
         assertThat(direccion.path("direccion").asText()).isEqualTo("Av. Cristo Redentor #1450");
@@ -164,10 +191,11 @@ class MapeadorEventoIntegracionTest {
     @Test
     @DisplayName("PaqueteListo creado a mano: sin destino, pero con lo impreso en la etiqueta")
     void mapeaPaqueteListoSinDestino() throws Exception {
-        var evento = new PaqueteListo("p-1", "orden-1", "PAC-1024", "PKG-ABC12345", "Juan Perez",
-                DIRECCION, null, OCURRIDO);
+        var evento =
+                new PaqueteListo("p-1", "orden-1", "PAC-1024", "PKG-ABC12345", "Juan Perez", DIRECCION, null, OCURRIDO);
 
-        JsonNode data = json.readTree(mapeador.mapear(evento, CORRELACION).json()).path("data");
+        JsonNode data =
+                json.readTree(mapeador.mapear(evento, CORRELACION).json()).path("data");
 
         assertThat(data.path("idCalendarioDia").isNull()).isTrue();
         assertThat(data.path("idSuscripcion").isNull()).isTrue();
@@ -213,7 +241,9 @@ class MapeadorEventoIntegracionTest {
     @DisplayName("Si el JSON no se puede generar, falla con IllegalStateException")
     void fallaSiNoSePuedeSerializar() throws Exception {
         ObjectMapper roto = mock(ObjectMapper.class);
-        when(roto.writeValueAsString(any())).thenThrow(new com.fasterxml.jackson.core.JsonGenerationException("roto", (com.fasterxml.jackson.core.JsonGenerator) null));
+        when(roto.writeValueAsString(any()))
+                .thenThrow(new com.fasterxml.jackson.core.JsonGenerationException(
+                        "roto", (com.fasterxml.jackson.core.JsonGenerator) null));
         var mapeadorRoto = new MapeadorEventoIntegracion(roto, ZoneOffset.UTC);
 
         assertThatThrownBy(() -> mapeadorRoto.mapear(ordenGenerada(), CORRELACION))
@@ -225,6 +255,5 @@ class MapeadorEventoIntegracionTest {
         return new OrdenGenerada("orden-1", LocalDate.of(2026, 10, 22), 3, OCURRIDO);
     }
 
-    private record EventoDePrueba(String agregadoId, LocalDateTime occurredAt) implements DomainEvent {
-    }
+    private record EventoDePrueba(String agregadoId, LocalDateTime occurredAt) implements DomainEvent {}
 }

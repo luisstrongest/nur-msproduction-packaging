@@ -1,8 +1,19 @@
 package com.nurticenter.produccion.integration;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.is;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.jayway.jsonpath.JsonPath;
 import com.nurticenter.produccion.domain.event.OrdenCompletada;
 import com.nurticenter.produccion.domain.event.OrdenGenerada;
+import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,18 +24,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.event.ApplicationEvents;
 import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.test.web.servlet.MockMvc;
-
-import java.time.LocalDate;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.everyItem;
-import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.is;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * TEST DE INTEGRACION - Flujo A: produccion en cocina.
@@ -53,7 +52,8 @@ class FlujoProduccionIT {
     // el contexto de Spring (y su H2) se comparte con FlujoEnvasadoIT.
     private static final LocalDate FECHA = LocalDate.of(2031, 3, 10);
 
-    private static final String ORDEN = """
+    private static final String ORDEN =
+            """
             {
               "fechaProduccion": "%s",
               "items": [
@@ -65,7 +65,8 @@ class FlujoProduccionIT {
                  "unidadMedida": "MILILITROS", "descripcionPorcion": "Racion tibia de 300 ml"}
               ]
             }
-            """.formatted(FECHA);
+            """
+                    .formatted(FECHA);
 
     @Autowired
     private MockMvc mvc;
@@ -78,13 +79,16 @@ class FlujoProduccionIT {
     void flujoCompletoDeProduccion() throws Exception {
         // 1. Generar la orden desde el calendario consolidado
         String cuerpo = mvc.perform(post("/api/v1/ordenes")
-                        .contentType(MediaType.APPLICATION_JSON).content(ORDEN))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(ORDEN))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.estado").value("PENDIENTE"))
                 .andExpect(jsonPath("$.fechaProduccion").value(FECHA.toString()))
                 .andExpect(jsonPath("$.totalPorciones").value(20))
                 .andExpect(jsonPath("$.items[*].estado", everyItem(is("PENDIENTE"))))
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         String ordenId = JsonPath.read(cuerpo, "$.id");
 
         // 2. Releerla por id y por fecha: el mapeo JPA no perdio nada
@@ -113,8 +117,10 @@ class FlujoProduccionIT {
         // 4. Preparar cada item: marcar uno no toca el otro
         mvc.perform(post("/api/v1/ordenes/{id}/items/{receta}/preparar", ordenId, "REC-001"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items[?(@.recetaId == 'REC-001')].estado").value("PREPARADO"))
-                .andExpect(jsonPath("$.items[?(@.recetaId == 'REC-002')].estado").value("PENDIENTE"));
+                .andExpect(
+                        jsonPath("$.items[?(@.recetaId == 'REC-001')].estado").value("PREPARADO"))
+                .andExpect(
+                        jsonPath("$.items[?(@.recetaId == 'REC-002')].estado").value("PENDIENTE"));
 
         mvc.perform(post("/api/v1/ordenes/{id}/items/{receta}/preparar", ordenId, "REC-002"))
                 .andExpect(status().isOk())
@@ -132,13 +138,14 @@ class FlujoProduccionIT {
 
         // 6. Los eventos de dominio llegaron al bus, una vez cada uno
         List<OrdenGenerada> generadas = eventos.stream(OrdenGenerada.class)
-                .filter(e -> e.ordenId().equals(ordenId)).toList();
+                .filter(e -> e.ordenId().equals(ordenId))
+                .toList();
         assertThat(generadas).singleElement().satisfies(e -> {
             assertThat(e.fechaProduccion()).isEqualTo(FECHA);
             assertThat(e.totalItems()).isEqualTo(2);
         });
-        assertThat(eventos.stream(OrdenCompletada.class)
-                .filter(e -> e.ordenId().equals(ordenId))).hasSize(1);
+        assertThat(eventos.stream(OrdenCompletada.class).filter(e -> e.ordenId().equals(ordenId)))
+                .hasSize(1);
     }
 
     @Test
@@ -146,12 +153,14 @@ class FlujoProduccionIT {
     void completarConItemsPendientesSeRechazaSinCorromperLaOrden() throws Exception {
         String cuerpo = mvc.perform(post("/api/v1/ordenes")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(ORDEN.replace(FECHA.toString(), FECHA.plusDays(1).toString())))
+                        .content(ORDEN.replace(
+                                FECHA.toString(), FECHA.plusDays(1).toString())))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         String ordenId = JsonPath.read(cuerpo, "$.id");
-        mvc.perform(post("/api/v1/ordenes/{id}/iniciar-preparacion", ordenId))
-                .andExpect(status().isOk());
+        mvc.perform(post("/api/v1/ordenes/{id}/iniciar-preparacion", ordenId)).andExpect(status().isOk());
 
         mvc.perform(post("/api/v1/ordenes/{id}/completar", ordenId))
                 .andExpect(status().isConflict())
@@ -160,7 +169,7 @@ class FlujoProduccionIT {
 
         mvc.perform(get("/api/v1/ordenes/{id}", ordenId))
                 .andExpect(jsonPath("$.estado").value("EN_PREPARACION"));
-        assertThat(eventos.stream(OrdenCompletada.class)
-                .filter(e -> e.ordenId().equals(ordenId))).isEmpty();
+        assertThat(eventos.stream(OrdenCompletada.class).filter(e -> e.ordenId().equals(ordenId)))
+                .isEmpty();
     }
 }

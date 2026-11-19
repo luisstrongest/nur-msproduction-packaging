@@ -11,6 +11,5 @@ public record GenerarEtiquetaCommand(
         String nombreCompleto,
         String calle,
         String numero,
-        String referencia,   // opcional
-        String ciudad
-) {}
+        String referencia, // opcional
+        String ciudad) {}

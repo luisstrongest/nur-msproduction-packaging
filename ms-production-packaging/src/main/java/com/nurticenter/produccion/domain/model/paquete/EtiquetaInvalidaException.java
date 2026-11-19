@@ -7,5 +7,7 @@ import com.nurticenter.produccion.domain.DomainException;
  * Invariante: un paquete sin etiqueta valida no puede transferirse a BC5.
  */
 public class EtiquetaInvalidaException extends DomainException {
-    public EtiquetaInvalidaException(String message) { super(message); }
+    public EtiquetaInvalidaException(String message) {
+        super(message);
+    }
 }

@@ -16,7 +16,6 @@ public record OrigenCalendario(String idCalendario, LocalDate fechaEntrega) {
     public OrigenCalendario {
         Objects.requireNonNull(idCalendario, "idCalendario es obligatorio.");
         Objects.requireNonNull(fechaEntrega, "fechaEntrega es obligatoria.");
-        if (idCalendario.isBlank())
-            throw new IllegalArgumentException("idCalendario no puede estar vacio.");
+        if (idCalendario.isBlank()) throw new IllegalArgumentException("idCalendario no puede estar vacio.");
     }
 }

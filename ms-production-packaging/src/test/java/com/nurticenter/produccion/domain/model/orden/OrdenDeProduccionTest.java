@@ -1,20 +1,19 @@
 package com.nurticenter.produccion.domain.model.orden;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.nurticenter.produccion.domain.event.OrdenCompletada;
 import com.nurticenter.produccion.domain.event.OrdenGenerada;
 import com.nurticenter.produccion.domain.shared.Porcion;
 import com.nurticenter.produccion.domain.shared.UnidadMedida;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
 
 /**
  * TEST UNITARIO - Agregado raiz OrdenDeProduccion.
@@ -32,7 +31,8 @@ class OrdenDeProduccionTest {
     }
 
     private OrdenDeProduccion ordenCon(String... recetaIds) {
-        List<ItemOrden> items = java.util.Arrays.stream(recetaIds).map(this::itemDe).toList();
+        List<ItemOrden> items =
+                java.util.Arrays.stream(recetaIds).map(this::itemDe).toList();
         return OrdenDeProduccion.crear(LocalDate.now(), items);
     }
 
@@ -71,8 +71,7 @@ class OrdenDeProduccionTest {
             LocalDate fecha = LocalDate.of(2026, 7, 15);
             LocalDateTime antes = LocalDateTime.now();
 
-            OrdenDeProduccion orden = OrdenDeProduccion.crear(
-                    fecha, List.of(itemDe("receta-1"), itemDe("receta-2")));
+            OrdenDeProduccion orden = OrdenDeProduccion.crear(fecha, List.of(itemDe("receta-1"), itemDe("receta-2")));
 
             OrdenGenerada evento = (OrdenGenerada) orden.pullEventos().get(0);
             assertThat(evento.ordenId()).isEqualTo(orden.id().valor());
@@ -141,8 +140,7 @@ class OrdenDeProduccionTest {
         void noSePuedeCompletarUnaOrdenPendiente() {
             OrdenDeProduccion orden = ordenCon("receta-1");
 
-            assertThatThrownBy(orden::completar)
-                    .isInstanceOf(TransicionEstadoInvalidaException.class);
+            assertThatThrownBy(orden::completar).isInstanceOf(TransicionEstadoInvalidaException.class);
         }
 
         @Test
@@ -308,8 +306,13 @@ class OrdenDeProduccionTest {
         @Test
         @DisplayName("reconstituir() con origen lo conserva y no emite eventos")
         void reconstituirConservaElOrigen() {
-            OrdenDeProduccion orden = OrdenDeProduccion.reconstituir(OrdenId.de("orden-1"), LocalDate.of(2026, 10, 22),
-                    EstadoOrden.EN_PREPARACION, List.of(itemDe("REC-14")), List.of(), origen);
+            OrdenDeProduccion orden = OrdenDeProduccion.reconstituir(
+                    OrdenId.de("orden-1"),
+                    LocalDate.of(2026, 10, 22),
+                    EstadoOrden.EN_PREPARACION,
+                    List.of(itemDe("REC-14")),
+                    List.of(),
+                    origen);
 
             assertThat(orden.origen()).isEqualTo(Optional.of(origen));
             assertThat(orden.pullEventos()).isEmpty();
@@ -318,8 +321,12 @@ class OrdenDeProduccionTest {
         @Test
         @DisplayName("reconstituir() sin origen deja la orden sin origen")
         void reconstituirSinOrigen() {
-            OrdenDeProduccion orden = OrdenDeProduccion.reconstituir(OrdenId.de("orden-1"), LocalDate.of(2026, 10, 22),
-                    EstadoOrden.PENDIENTE, List.of(itemDe("REC-14")), List.of());
+            OrdenDeProduccion orden = OrdenDeProduccion.reconstituir(
+                    OrdenId.de("orden-1"),
+                    LocalDate.of(2026, 10, 22),
+                    EstadoOrden.PENDIENTE,
+                    List.of(itemDe("REC-14")),
+                    List.of());
 
             assertThat(orden.origen()).isEmpty();
         }

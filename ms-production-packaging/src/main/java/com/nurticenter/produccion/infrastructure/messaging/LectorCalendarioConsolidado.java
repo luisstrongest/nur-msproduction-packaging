@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nurticenter.produccion.application.calendario.dto.ProgramarProduccionCommand;
 import com.nurticenter.produccion.application.calendario.dto.ProgramarProduccionCommand.EntregaCommand;
 import com.nurticenter.produccion.application.calendario.dto.ProgramarProduccionCommand.RecetaCommand;
-
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -31,8 +30,7 @@ public class LectorCalendarioConsolidado {
     }
 
     /** Lo que BC4 necesita del mensaje: identidad del evento, su correlacion y el comando. */
-    public record CalendarioRecibido(String eventId, String correlationId, ProgramarProduccionCommand comando) {
-    }
+    public record CalendarioRecibido(String eventId, String correlationId, ProgramarProduccionCommand comando) {}
 
     /** eventName del sobre, o "" si el mensaje no es un sobre legible. */
     public String nombreDe(String json) {
@@ -51,9 +49,7 @@ public class LectorCalendarioConsolidado {
         }
         JsonNode data = sobre.path("data");
         var comando = new ProgramarProduccionCommand(
-                texto(data, "idCalendario"),
-                fecha(data, "fechaEntrega"),
-                entregas(data.path("entregas")));
+                texto(data, "idCalendario"), fecha(data, "fechaEntrega"), entregas(data.path("entregas")));
         return new CalendarioRecibido(texto(sobre, "eventId"), texto(sobre, "correlationId"), comando);
     }
 
@@ -95,10 +91,7 @@ public class LectorCalendarioConsolidado {
                 throw new IllegalArgumentException("Falta porcionGramos numerico en " + receta);
             }
             resultado.add(new RecetaCommand(
-                    texto(receta, "idReceta"),
-                    texto(receta, "nombre"),
-                    texto(receta, "hora"),
-                    porcion.asDouble()));
+                    texto(receta, "idReceta"), texto(receta, "nombre"), texto(receta, "hora"), porcion.asDouble()));
         }
         return resultado;
     }

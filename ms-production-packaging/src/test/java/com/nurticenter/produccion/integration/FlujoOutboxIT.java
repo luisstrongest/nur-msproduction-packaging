@@ -1,10 +1,16 @@
 package com.nurticenter.produccion.integration;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.JsonPath;
 import com.nurticenter.produccion.infrastructure.outbox.OutboxJpaEntity;
 import com.nurticenter.produccion.infrastructure.outbox.SpringDataOutboxRepository;
+import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,13 +19,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-
-import java.time.LocalDate;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * TEST DE INTEGRACION - Flujo D: publicacion de eventos con transactional outbox.
@@ -43,7 +42,8 @@ class FlujoOutboxIT {
     // Fecha propia de esta clase: el contexto (y su H2) se comparte con los otros flujos.
     private static final LocalDate FECHA = LocalDate.of(2033, 9, 1);
 
-    private static final String ORDEN = """
+    private static final String ORDEN =
+            """
             {
               "fechaProduccion": "%s",
               "items": [
@@ -54,7 +54,8 @@ class FlujoOutboxIT {
             }
             """;
 
-    private static final String ETIQUETA = """
+    private static final String ETIQUETA =
+            """
             {"nombreCompleto": "Juan Perez", "calle": "Av. Cristo Redentor", "numero": "1450",
              "referencia": "Frente al Banco Union", "ciudad": "Santa Cruz"}
             """;
@@ -69,9 +70,12 @@ class FlujoOutboxIT {
 
     private String crearOrden(LocalDate fecha) throws Exception {
         String cuerpo = mvc.perform(post("/api/v1/ordenes")
-                        .contentType(MediaType.APPLICATION_JSON).content(ORDEN.formatted(fecha)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(ORDEN.formatted(fecha)))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         return JsonPath.read(cuerpo, "$.id");
     }
 
@@ -107,16 +111,20 @@ class FlujoOutboxIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"pacienteId\": \"PAC-1024\", \"ordenId\": \"%s\"}".formatted(ordenId)))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         String paqueteId = JsonPath.read(paquete, "$.id");
         mvc.perform(post("/api/v1/paquetes/{id}/envasar", paqueteId)).andExpect(status().isOk());
         mvc.perform(post("/api/v1/paquetes/{id}/etiquetar", paqueteId)
-                .contentType(MediaType.APPLICATION_JSON).content(ETIQUETA)).andExpect(status().isOk());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(ETIQUETA))
+                .andExpect(status().isOk());
         mvc.perform(post("/api/v1/paquetes/{id}/marcar-listo", paqueteId)).andExpect(status().isOk());
 
         List<OutboxJpaEntity> filas = outbox.findByMessageKeyOrderByIdAsc(paqueteId);
-        assertThat(filas).singleElement()
-                .satisfies(fila -> assertThat(fila.getEventName()).isEqualTo("bc4.PaqueteListo"));
+        assertThat(filas).singleElement().satisfies(fila -> assertThat(fila.getEventName())
+                .isEqualTo("bc4.PaqueteListo"));
         JsonNode sobre = json.readTree(filas.get(0).getPayload());
         assertThat(sobre.path("correlationId").asText()).isEqualTo("corr-orden-" + ordenId);
         assertThat(sobre.path("data").path("idPaquete").asText()).isEqualTo(paqueteId);

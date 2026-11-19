@@ -3,7 +3,6 @@ package com.nurticenter.produccion.domain.repository;
 import com.nurticenter.produccion.domain.model.orden.EstadoOrden;
 import com.nurticenter.produccion.domain.model.orden.OrdenDeProduccion;
 import com.nurticenter.produccion.domain.model.orden.OrdenId;
-
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -37,14 +36,11 @@ public class InMemoryOrdenDeProduccionRepository implements OrdenDeProduccionRep
 
     @Override
     public List<OrdenDeProduccion> listarPorEstado(EstadoOrden estado) {
-        return store.values().stream()
-                .filter(o -> o.estado() == estado)
-                .toList();
+        return store.values().stream().filter(o -> o.estado() == estado).toList();
     }
 
     @Override
     public boolean existePorFecha(LocalDate fecha) {
-        return store.values().stream()
-                .anyMatch(o -> o.fechaProduccion().equals(fecha));
+        return store.values().stream().anyMatch(o -> o.fechaProduccion().equals(fecha));
     }
 }

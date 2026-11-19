@@ -1,5 +1,9 @@
 package com.nurticenter.produccion.infrastructure.web.orden;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
+
 import com.nurticenter.produccion.application.orden.OrdenApplicationService;
 import com.nurticenter.produccion.application.orden.dto.GenerarOrdenCommand;
 import com.nurticenter.produccion.domain.model.orden.EstadoItem;
@@ -11,6 +15,9 @@ import com.nurticenter.produccion.domain.shared.Porcion;
 import com.nurticenter.produccion.domain.shared.UnidadMedida;
 import com.nurticenter.produccion.infrastructure.web.orden.dto.GenerarOrdenRequest;
 import com.nurticenter.produccion.infrastructure.web.orden.dto.OrdenResponse;
+import java.beans.PropertyEditor;
+import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -20,14 +27,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.bind.WebDataBinder;
-
-import java.beans.PropertyEditor;
-import java.time.LocalDate;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
 
 /**
  * TEST UNITARIO CON MOCKS - OrdenController.
@@ -56,23 +55,25 @@ class OrdenControllerTest {
 
     private OrdenDeProduccion orden(EstadoOrden estado) {
         ItemOrden item = ItemOrden.reconstituir(
-                "REC-001", "Pure de zapallo", 12,
-                new Porcion(250, UnidadMedida.GRAMOS, "Porcion estandar"), EstadoItem.PENDIENTE);
-        return OrdenDeProduccion.reconstituir(
-                OrdenId.de(ORDEN_ID), FECHA, estado, List.of(item), List.of("paquete-1"));
+                "REC-001",
+                "Pure de zapallo",
+                12,
+                new Porcion(250, UnidadMedida.GRAMOS, "Porcion estandar"),
+                EstadoItem.PENDIENTE);
+        return OrdenDeProduccion.reconstituir(OrdenId.de(ORDEN_ID), FECHA, estado, List.of(item), List.of("paquete-1"));
     }
 
     private GenerarOrdenRequest request() {
-        return new GenerarOrdenRequest(FECHA, List.of(
-                new GenerarOrdenRequest.ItemRequest(
+        return new GenerarOrdenRequest(
+                FECHA,
+                List.of(new GenerarOrdenRequest.ItemRequest(
                         "REC-001", "Pure de zapallo", 12, 250, "GRAMOS", "Porcion estandar")));
     }
 
     @Test
     @DisplayName("POST /ordenes traduce el request a comando y devuelve la orden creada")
     void generarTraduceElRequestYDevuelveLaRespuesta() {
-        given(servicio.generarOrden(org.mockito.ArgumentMatchers.any()))
-                .willReturn(orden(EstadoOrden.PENDIENTE));
+        given(servicio.generarOrden(org.mockito.ArgumentMatchers.any())).willReturn(orden(EstadoOrden.PENDIENTE));
 
         OrdenResponse respuesta = controller.generar(request());
 
@@ -116,8 +117,7 @@ class OrdenControllerTest {
     @Test
     @DisplayName("GET /ordenes sin filtros lista las PENDIENTES por defecto")
     void listarSinFiltrosUsaPendientePorDefecto() {
-        given(servicio.listarPorEstado(EstadoOrden.PENDIENTE))
-                .willReturn(List.of(orden(EstadoOrden.PENDIENTE)));
+        given(servicio.listarPorEstado(EstadoOrden.PENDIENTE)).willReturn(List.of(orden(EstadoOrden.PENDIENTE)));
 
         List<OrdenResponse> respuesta = controller.listar(null, null);
 
@@ -128,8 +128,7 @@ class OrdenControllerTest {
     @Test
     @DisplayName("GET /ordenes?estado=... filtra por el estado indicado")
     void listarPorEstado() {
-        given(servicio.listarPorEstado(EstadoOrden.COMPLETADA))
-                .willReturn(List.of(orden(EstadoOrden.COMPLETADA)));
+        given(servicio.listarPorEstado(EstadoOrden.COMPLETADA)).willReturn(List.of(orden(EstadoOrden.COMPLETADA)));
 
         assertThat(controller.listar(EstadoOrden.COMPLETADA, null)).hasSize(1);
     }
@@ -155,8 +154,7 @@ class OrdenControllerTest {
 
     @Test
     void marcarItemPreparadoDelegaEnElServicio() {
-        given(servicio.marcarItemPreparado(ORDEN_ID, "REC-001"))
-                .willReturn(orden(EstadoOrden.EN_PREPARACION));
+        given(servicio.marcarItemPreparado(ORDEN_ID, "REC-001")).willReturn(orden(EstadoOrden.EN_PREPARACION));
 
         assertThat(controller.marcarItemPreparado(ORDEN_ID, "REC-001").id()).isEqualTo(ORDEN_ID);
         verify(servicio).marcarItemPreparado(ORDEN_ID, "REC-001");

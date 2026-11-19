@@ -11,5 +11,7 @@ import com.nurticenter.produccion.domain.DomainException;
  *   - Intentar etiquetar un paquete que no fue envasado
  */
 public class TransicionEstadoInvalidaException extends DomainException {
-    public TransicionEstadoInvalidaException(String message) { super(message); }
+    public TransicionEstadoInvalidaException(String message) {
+        super(message);
+    }
 }

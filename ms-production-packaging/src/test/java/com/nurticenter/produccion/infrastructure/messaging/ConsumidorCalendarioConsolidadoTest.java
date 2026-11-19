@@ -1,22 +1,5 @@
 package com.nurticenter.produccion.infrastructure.messaging;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.nurticenter.produccion.application.calendario.ProgramacionProduccionService;
-import com.nurticenter.produccion.application.calendario.dto.ProgramarProduccionCommand;
-import com.nurticenter.produccion.infrastructure.outbox.ContextoCorrelacion;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
-import java.util.concurrent.atomic.AtomicReference;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -24,6 +7,22 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.nurticenter.produccion.application.calendario.ProgramacionProduccionService;
+import com.nurticenter.produccion.application.calendario.dto.ProgramarProduccionCommand;
+import com.nurticenter.produccion.infrastructure.outbox.ContextoCorrelacion;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.concurrent.atomic.AtomicReference;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * TEST UNITARIO CON MOCKS - ConsumidorCalendarioConsolidado.
@@ -39,13 +38,15 @@ class ConsumidorCalendarioConsolidadoTest {
 
     private static final Instant AHORA = Instant.parse("2026-10-22T04:00:00Z");
     private static final String EVENT_ID = "3f2a0014-9c1e-4b7a-a1d2-7e5f0c8b1014";
-    private static final String CALENDARIO = """
+    private static final String CALENDARIO =
+            """
             {"eventId": "%s", "eventName": "bc3.CalendarioConsolidadoCerrado",
              "correlationId": "corr-entrega-2026-10-23",
              "data": {"idCalendario": "CAL-20261023", "fechaEntrega": "2026-10-23", "entregas": [
                {"idCalendarioDia": "CD-70011", "idSuscripcion": "SUS-501", "idPaciente": "PAC-1024",
                 "recetas": [{"idReceta": "REC-14", "nombre": "Avena", "hora": "08:00", "porcionGramos": 250}]}]}}
-            """.formatted(EVENT_ID);
+            """
+                    .formatted(EVENT_ID);
 
     @Mock
     private ProgramacionProduccionService programacion;
@@ -59,7 +60,10 @@ class ConsumidorCalendarioConsolidadoTest {
     @BeforeEach
     void setUp() {
         consumidor = new ConsumidorCalendarioConsolidado(
-                new LectorCalendarioConsolidado(new ObjectMapper()), programacion, procesados, contexto,
+                new LectorCalendarioConsolidado(new ObjectMapper()),
+                programacion,
+                procesados,
+                contexto,
                 Clock.fixed(AHORA, ZoneOffset.UTC));
     }
 
@@ -106,8 +110,7 @@ class ConsumidorCalendarioConsolidadoTest {
         when(procesados.existsById(EVENT_ID)).thenReturn(false);
         when(programacion.programar(any())).thenThrow(new IllegalStateException("Ya existe una orden"));
 
-        assertThatThrownBy(() -> consumidor.procesar(CALENDARIO))
-                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> consumidor.procesar(CALENDARIO)).isInstanceOf(IllegalStateException.class);
         verify(procesados, never()).save(any());
         assertThat(contexto.actual()).isEmpty();
     }
@@ -115,8 +118,7 @@ class ConsumidorCalendarioConsolidadoTest {
     @Test
     @DisplayName("Un mensaje invalido se rechaza antes de consultar el inbox")
     void mensajeInvalido() {
-        assertThatThrownBy(() -> consumidor.procesar("{}"))
-                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> consumidor.procesar("{}")).isInstanceOf(IllegalArgumentException.class);
         verifyNoInteractions(procesados, programacion);
     }
 }

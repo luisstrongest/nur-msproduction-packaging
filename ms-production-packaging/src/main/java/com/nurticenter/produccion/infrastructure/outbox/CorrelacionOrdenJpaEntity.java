@@ -33,6 +33,11 @@ public class CorrelacionOrdenJpaEntity {
         this.correlationId = correlationId;
     }
 
-    public String getOrdenId()       { return ordenId; }
-    public String getCorrelationId() { return correlationId; }
+    public String getOrdenId() {
+        return ordenId;
+    }
+
+    public String getCorrelationId() {
+        return correlationId;
+    }
 }

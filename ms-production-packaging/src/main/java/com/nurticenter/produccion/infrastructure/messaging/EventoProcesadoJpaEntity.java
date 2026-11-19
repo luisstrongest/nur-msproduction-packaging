@@ -4,7 +4,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
 import java.time.Instant;
 
 /**
@@ -38,7 +37,15 @@ public class EventoProcesadoJpaEntity {
         this.procesadoEn = procesadoEn;
     }
 
-    public String getEventId()     { return eventId; }
-    public String getEventName()   { return eventName; }
-    public Instant getProcesadoEn() { return procesadoEn; }
+    public String getEventId() {
+        return eventId;
+    }
+
+    public String getEventName() {
+        return eventName;
+    }
+
+    public Instant getProcesadoEn() {
+        return procesadoEn;
+    }
 }

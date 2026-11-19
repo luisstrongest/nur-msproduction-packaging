@@ -2,7 +2,6 @@ package com.nurticenter.produccion.domain.event;
 
 import com.nurticenter.produccion.domain.model.paquete.DestinoEntrega;
 import com.nurticenter.produccion.domain.model.paquete.DireccionImpresa;
-
 import java.time.LocalDateTime;
 
 /**
@@ -30,9 +29,11 @@ public record PaqueteListo(
         String nombrePaciente,
         DireccionImpresa direccion,
         DestinoEntrega destino,
-        LocalDateTime occurredAt
-) implements DomainEvent {
+        LocalDateTime occurredAt)
+        implements DomainEvent {
 
     @Override
-    public String agregadoId() { return paqueteId; }
+    public String agregadoId() {
+        return paqueteId;
+    }
 }

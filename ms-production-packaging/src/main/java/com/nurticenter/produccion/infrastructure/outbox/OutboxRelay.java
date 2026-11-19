@@ -1,15 +1,5 @@
 package com.nurticenter.produccion.infrastructure.outbox;
 
-import org.apache.kafka.clients.producer.ProducerRecord;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
@@ -19,6 +9,15 @@ import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import org.apache.kafka.clients.producer.ProducerRecord;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * TRANSACTIONAL OUTBOX - publicacion (relay / polling publisher).
@@ -51,12 +50,13 @@ public class OutboxRelay {
     private final long esperaEnvioMs;
     private final Duration retencion;
 
-    public OutboxRelay(SpringDataOutboxRepository repositorio,
-                       KafkaTemplate<String, String> kafkaTemplate,
-                       Clock reloj,
-                       @Value("${app.outbox.batch-size:50}") int tamanoLote,
-                       @Value("${app.outbox.send-timeout-ms:5000}") long esperaEnvioMs,
-                       @Value("${app.outbox.retention-days:7}") int diasRetencion) {
+    public OutboxRelay(
+            SpringDataOutboxRepository repositorio,
+            KafkaTemplate<String, String> kafkaTemplate,
+            Clock reloj,
+            @Value("${app.outbox.batch-size:50}") int tamanoLote,
+            @Value("${app.outbox.send-timeout-ms:5000}") long esperaEnvioMs,
+            @Value("${app.outbox.retention-days:7}") int diasRetencion) {
         this.repositorio = repositorio;
         this.kafkaTemplate = kafkaTemplate;
         this.reloj = reloj;
@@ -81,7 +81,11 @@ public class OutboxRelay {
                 enviar(fila);
                 fila.marcarPublicado(reloj.instant());
                 publicadas++;
-                log.info("[outbox] publicado {} key={} eventId={}", fila.getEventName(), fila.getMessageKey(), fila.getEventId());
+                log.info(
+                        "[outbox] publicado {} key={} eventId={}",
+                        fila.getEventName(),
+                        fila.getMessageKey(),
+                        fila.getEventId());
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 fila.registrarFallo("Interrumpido: " + e.getMessage());
@@ -89,8 +93,12 @@ public class OutboxRelay {
             } catch (ExecutionException | TimeoutException | RuntimeException e) {
                 fila.registrarFallo(e.getClass().getSimpleName() + ": " + e.getMessage());
                 agregadosDetenidos.add(fila.getMessageKey());
-                log.warn("[outbox] no se pudo publicar {} key={} (intento {}); se reintentara: {}",
-                        fila.getEventName(), fila.getMessageKey(), fila.getIntentos(), e.getMessage());
+                log.warn(
+                        "[outbox] no se pudo publicar {} key={} (intento {}); se reintentara: {}",
+                        fila.getEventName(),
+                        fila.getMessageKey(),
+                        fila.getIntentos(),
+                        e.getMessage());
             }
         }
         return publicadas;

@@ -2,12 +2,11 @@ package com.nurticenter.produccion.infrastructure.event;
 
 import com.nurticenter.produccion.application.event.EventPublisher;
 import com.nurticenter.produccion.domain.event.DomainEvent;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 /**
  * ADAPTADOR DE SALIDA - implementa el puerto EventPublisher.
@@ -37,8 +36,11 @@ public class SpringEventPublisher implements EventPublisher {
         }
         for (Object evento : eventos) {
             if (evento instanceof DomainEvent de) {
-                log.info("Publicando evento de dominio [{}] agregado={} occurredAt={}",
-                        de.nombreEvento(), de.agregadoId(), de.occurredAt());
+                log.info(
+                        "Publicando evento de dominio [{}] agregado={} occurredAt={}",
+                        de.nombreEvento(),
+                        de.agregadoId(),
+                        de.occurredAt());
             } else {
                 log.info("Publicando evento [{}]", evento.getClass().getSimpleName());
             }

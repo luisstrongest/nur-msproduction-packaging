@@ -1,5 +1,8 @@
 package com.nurticenter.produccion.application.orden;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.nurticenter.produccion.application.event.EventPublisher;
 import com.nurticenter.produccion.application.orden.dto.GenerarOrdenCommand;
 import com.nurticenter.produccion.domain.event.OrdenCompletada;
@@ -7,16 +10,12 @@ import com.nurticenter.produccion.domain.event.OrdenGenerada;
 import com.nurticenter.produccion.domain.model.orden.EstadoOrden;
 import com.nurticenter.produccion.domain.model.orden.OrdenDeProduccion;
 import com.nurticenter.produccion.domain.repository.InMemoryOrdenDeProduccionRepository;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 /**
  * TEST UNITARIO CON DOBLES EN MEMORIA (fakes) - OrdenApplicationService.
@@ -61,11 +60,13 @@ class OrdenApplicationServiceConDoblesEnMemoriaTest {
     }
 
     private GenerarOrdenCommand comando() {
-        return new GenerarOrdenCommand(FECHA, List.of(
-                new GenerarOrdenCommand.ItemCommand(
-                        "REC-001", "Pure de zapallo", 12, 250, "GRAMOS", "Porcion estandar"),
-                new GenerarOrdenCommand.ItemCommand(
-                        "REC-002", "Jugo de naranja", 8, 200, "MILILITROS", "Vaso individual")));
+        return new GenerarOrdenCommand(
+                FECHA,
+                List.of(
+                        new GenerarOrdenCommand.ItemCommand(
+                                "REC-001", "Pure de zapallo", 12, 250, "GRAMOS", "Porcion estandar"),
+                        new GenerarOrdenCommand.ItemCommand(
+                                "REC-002", "Jugo de naranja", 8, 200, "MILILITROS", "Vaso individual")));
     }
 
     @Test
@@ -104,8 +105,7 @@ class OrdenApplicationServiceConDoblesEnMemoriaTest {
     void noSePuedeDuplicarLaOrdenDelDia() {
         servicio.generarOrden(comando());
 
-        assertThatThrownBy(() -> servicio.generarOrden(comando()))
-                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> servicio.generarOrden(comando())).isInstanceOf(IllegalStateException.class);
 
         assertThat(servicio.listarPorEstado(EstadoOrden.PENDIENTE)).hasSize(1);
     }

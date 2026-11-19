@@ -1,5 +1,14 @@
 package com.nurticenter.produccion.application.paquete;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+
 import com.nurticenter.produccion.application.event.EventPublisher;
 import com.nurticenter.produccion.application.paquete.dto.CrearPaqueteCommand;
 import com.nurticenter.produccion.application.paquete.dto.GenerarEtiquetaCommand;
@@ -21,6 +30,11 @@ import com.nurticenter.produccion.domain.repository.OrdenDeProduccionRepository;
 import com.nurticenter.produccion.domain.repository.PaqueteEtiquetadoRepository;
 import com.nurticenter.produccion.domain.shared.Porcion;
 import com.nurticenter.produccion.domain.shared.UnidadMedida;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -31,21 +45,6 @@ import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.inOrder;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 
 /**
  * TEST UNITARIO CON MOCKS - PaqueteApplicationService.
@@ -81,11 +80,13 @@ class PaqueteApplicationServiceTest {
 
     private OrdenDeProduccion ordenExistente() {
         ItemOrden item = ItemOrden.reconstituir(
-                "REC-001", "Pure de zapallo", 12,
-                new Porcion(250, UnidadMedida.GRAMOS, "Porcion estandar"), EstadoItem.PENDIENTE);
+                "REC-001",
+                "Pure de zapallo",
+                12,
+                new Porcion(250, UnidadMedida.GRAMOS, "Porcion estandar"),
+                EstadoItem.PENDIENTE);
         return OrdenDeProduccion.reconstituir(
-                OrdenId.de(ORDEN_ID), LocalDate.of(2026, 7, 15),
-                EstadoOrden.EN_PREPARACION, List.of(item), List.of());
+                OrdenId.de(ORDEN_ID), LocalDate.of(2026, 7, 15), EstadoOrden.EN_PREPARACION, List.of(item), List.of());
     }
 
     private PaqueteEtiquetado paqueteEn(EstadoPaquete estado, Etiqueta etiqueta) {
@@ -102,8 +103,7 @@ class PaqueteApplicationServiceTest {
     }
 
     private GenerarEtiquetaCommand comandoEtiqueta() {
-        return new GenerarEtiquetaCommand(
-                "Ana Perez", "Av. Mutualista", "450", "Edificio azul", "Santa Cruz");
+        return new GenerarEtiquetaCommand("Ana Perez", "Av. Mutualista", "450", "Edificio azul", "Santa Cruz");
     }
 
     // -- crearPaquete -----------------------------------------------------------------
@@ -118,8 +118,7 @@ class PaqueteApplicationServiceTest {
             OrdenDeProduccion orden = ordenExistente();
             given(ordenRepository.buscarPorId(OrdenId.de(ORDEN_ID))).willReturn(Optional.of(orden));
 
-            PaqueteEtiquetado paquete =
-                    servicio.crearPaquete(new CrearPaqueteCommand(PACIENTE_ID, ORDEN_ID));
+            PaqueteEtiquetado paquete = servicio.crearPaquete(new CrearPaqueteCommand(PACIENTE_ID, ORDEN_ID));
 
             assertThat(paquete.estado()).isEqualTo(EstadoPaquete.ENVASADO_PENDIENTE);
             assertThat(paquete.pacienteId().valor()).isEqualTo(PACIENTE_ID);
@@ -140,8 +139,7 @@ class PaqueteApplicationServiceTest {
         void fallaSiLaOrdenNoExiste() {
             given(ordenRepository.buscarPorId(OrdenId.de("no-existe"))).willReturn(Optional.empty());
 
-            assertThatThrownBy(() ->
-                    servicio.crearPaquete(new CrearPaqueteCommand(PACIENTE_ID, "no-existe")))
+            assertThatThrownBy(() -> servicio.crearPaquete(new CrearPaqueteCommand(PACIENTE_ID, "no-existe")))
                     .isInstanceOf(NoSuchElementException.class)
                     .hasMessageContaining("no-existe");
 

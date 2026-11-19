@@ -9,12 +9,11 @@ import com.nurticenter.produccion.domain.model.orden.OrdenId;
 import com.nurticenter.produccion.domain.repository.OrdenDeProduccionRepository;
 import com.nurticenter.produccion.domain.shared.Porcion;
 import com.nurticenter.produccion.domain.shared.UnidadMedida;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.NoSuchElementException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * SERVICIO DE APLICACION - Orden de Produccion
@@ -37,8 +36,7 @@ public class OrdenApplicationService {
     private final OrdenDeProduccionRepository ordenRepository;
     private final EventPublisher eventPublisher;
 
-    public OrdenApplicationService(OrdenDeProduccionRepository ordenRepository,
-                                   EventPublisher eventPublisher) {
+    public OrdenApplicationService(OrdenDeProduccionRepository ordenRepository, EventPublisher eventPublisher) {
         this.ordenRepository = ordenRepository;
         this.eventPublisher = eventPublisher;
     }
@@ -57,7 +55,7 @@ public class OrdenApplicationService {
         }
 
         List<ItemOrden> items = comando.items().stream()
-                .map(this::traducirItem)   // ACL: item del calendario -> ItemOrden de dominio
+                .map(this::traducirItem) // ACL: item del calendario -> ItemOrden de dominio
                 .toList();
 
         OrdenDeProduccion orden = OrdenDeProduccion.crear(comando.fechaProduccion(), items);
@@ -110,17 +108,17 @@ public class OrdenApplicationService {
 
     @Transactional(readOnly = true)
     public OrdenDeProduccion buscarPorFecha(LocalDate fecha) {
-        return ordenRepository.buscarPorFecha(fecha)
-                .orElseThrow(() -> new NoSuchElementException(
-                        "No existe orden de produccion para la fecha " + fecha));
+        return ordenRepository
+                .buscarPorFecha(fecha)
+                .orElseThrow(() -> new NoSuchElementException("No existe orden de produccion para la fecha " + fecha));
     }
 
     // -- Helpers --------------------------------------------------------------------
 
     private OrdenDeProduccion cargar(String ordenId) {
-        return ordenRepository.buscarPorId(OrdenId.de(ordenId))
-                .orElseThrow(() -> new NoSuchElementException(
-                        "No existe una OrdenDeProduccion con id " + ordenId));
+        return ordenRepository
+                .buscarPorId(OrdenId.de(ordenId))
+                .orElseThrow(() -> new NoSuchElementException("No existe una OrdenDeProduccion con id " + ordenId));
     }
 
     /**

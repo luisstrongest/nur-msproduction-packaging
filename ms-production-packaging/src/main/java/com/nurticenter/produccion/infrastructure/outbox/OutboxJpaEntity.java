@@ -7,7 +7,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
-
 import java.time.Instant;
 
 /**
@@ -60,8 +59,8 @@ public class OutboxJpaEntity {
         // requerido por JPA
     }
 
-    public OutboxJpaEntity(String eventId, String eventName, String topic, String messageKey,
-                           String payload, Instant creadoEn) {
+    public OutboxJpaEntity(
+            String eventId, String eventName, String topic, String messageKey, String payload, Instant creadoEn) {
         this.eventId = eventId;
         this.eventName = eventName;
         this.topic = topic;
@@ -80,14 +79,43 @@ public class OutboxJpaEntity {
         this.ultimoError = error != null && error.length() > LARGO_ERROR ? error.substring(0, LARGO_ERROR) : error;
     }
 
-    public Long getId()             { return id; }
-    public String getEventId()      { return eventId; }
-    public String getEventName()    { return eventName; }
-    public String getTopic()        { return topic; }
-    public String getMessageKey()   { return messageKey; }
-    public String getPayload()      { return payload; }
-    public Instant getCreadoEn()    { return creadoEn; }
-    public Instant getPublicadoEn() { return publicadoEn; }
-    public int getIntentos()        { return intentos; }
-    public String getUltimoError()  { return ultimoError; }
+    public Long getId() {
+        return id;
+    }
+
+    public String getEventId() {
+        return eventId;
+    }
+
+    public String getEventName() {
+        return eventName;
+    }
+
+    public String getTopic() {
+        return topic;
+    }
+
+    public String getMessageKey() {
+        return messageKey;
+    }
+
+    public String getPayload() {
+        return payload;
+    }
+
+    public Instant getCreadoEn() {
+        return creadoEn;
+    }
+
+    public Instant getPublicadoEn() {
+        return publicadoEn;
+    }
+
+    public int getIntentos() {
+        return intentos;
+    }
+
+    public String getUltimoError() {
+        return ultimoError;
+    }
 }

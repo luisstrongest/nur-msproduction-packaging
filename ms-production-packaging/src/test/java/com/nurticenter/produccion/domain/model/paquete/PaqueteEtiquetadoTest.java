@@ -1,15 +1,14 @@
 package com.nurticenter.produccion.domain.model.paquete;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.nurticenter.produccion.domain.event.PaqueteListo;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * TEST UNITARIO - Agregado raiz PaqueteEtiquetado.
@@ -37,7 +36,7 @@ class PaqueteEtiquetadoTest {
         assertThat(paquete.pacienteId().valor()).isEqualTo("paciente-1");
         assertThat(paquete.ordenId()).isEqualTo("orden-1");
         assertThat(paquete.id().valor()).isNotBlank();
-        assertThat(paquete.pullEventos()).isEmpty();   // crear no emite eventos
+        assertThat(paquete.pullEventos()).isEmpty(); // crear no emite eventos
     }
 
     @Nested
@@ -76,7 +75,8 @@ class PaqueteEtiquetadoTest {
             PaqueteEtiquetado paquete = paqueteNuevo();
             paquete.registrarEnvasado();
             DatosPaciente incompletos = new DatosPaciente(
-                    PacienteId.de("paciente-1"), "   ",
+                    PacienteId.de("paciente-1"),
+                    "   ",
                     new DireccionImpresa("Av. Mutualista", "450", null, "Santa Cruz"));
 
             assertThatThrownBy(() -> paquete.generarEtiqueta(incompletos))
@@ -97,8 +97,7 @@ class PaqueteEtiquetadoTest {
             // Se reconstituye un estado corrupto (ETIQUETADO pero sin etiqueta),
             // que es justo lo que protege la invariante de marcarListo().
             PaqueteEtiquetado paquete = PaqueteEtiquetado.reconstituir(
-                    PaqueteId.de("paquete-1"), PacienteId.de("paciente-1"), "orden-1",
-                    EstadoPaquete.ETIQUETADO, null);
+                    PaqueteId.de("paquete-1"), PacienteId.de("paciente-1"), "orden-1", EstadoPaquete.ETIQUETADO, null);
 
             assertThatThrownBy(paquete::marcarListo).isInstanceOf(EtiquetaInvalidaException.class);
         }
@@ -129,7 +128,8 @@ class PaqueteEtiquetadoTest {
 
             paquete.generarEtiqueta(datosCompletos());
 
-            String sufijoEsperado = paquete.id().valor().replace("-", "").substring(0, 8).toUpperCase();
+            String sufijoEsperado =
+                    paquete.id().valor().replace("-", "").substring(0, 8).toUpperCase();
             assertThat(paquete.estado()).isEqualTo(EstadoPaquete.ETIQUETADO);
             assertThat(paquete.etiqueta().nombrePaciente()).isEqualTo("Ana Perez");
             assertThat(paquete.etiqueta().direccion().ciudad()).isEqualTo("Santa Cruz");
@@ -150,7 +150,8 @@ class PaqueteEtiquetadoTest {
             assertThat(evento.paqueteId()).isEqualTo(paquete.id().valor());
             assertThat(evento.ordenId()).isEqualTo("orden-1");
             assertThat(evento.pacienteId()).isEqualTo("paciente-1");
-            assertThat(evento.codigoIdentificacion()).isEqualTo(paquete.etiqueta().codigo().valor());
+            assertThat(evento.codigoIdentificacion())
+                    .isEqualTo(paquete.etiqueta().codigo().valor());
             assertThat(evento.agregadoId()).isEqualTo(paquete.id().valor());
             assertThat(evento.nombreEvento()).isEqualTo("bc4.PaqueteListo");
             assertThat(evento.occurredAt()).isAfterOrEqualTo(antes);
@@ -178,8 +179,7 @@ class PaqueteEtiquetadoTest {
                     LocalDateTime.now());
 
             PaqueteEtiquetado paquete = PaqueteEtiquetado.reconstituir(
-                    PaqueteId.de("paquete-1"), PacienteId.de("paciente-1"), "orden-1",
-                    EstadoPaquete.LISTO, etiqueta);
+                    PaqueteId.de("paquete-1"), PacienteId.de("paciente-1"), "orden-1", EstadoPaquete.LISTO, etiqueta);
 
             assertThat(paquete.pullEventos()).isEmpty();
             assertThat(paquete.estado()).isEqualTo(EstadoPaquete.LISTO);
@@ -191,13 +191,14 @@ class PaqueteEtiquetadoTest {
     @DisplayName("Paquete de una entrega del CalendarioConsolidado")
     class ParaEntrega {
 
-        private final DestinoEntrega destino = new DestinoEntrega(
-                "CD-70011", "SUS-501", LocalDate.of(2026, 10, 23), "DIR-58", -17.7612, -63.1825, 4);
+        private final DestinoEntrega destino =
+                new DestinoEntrega("CD-70011", "SUS-501", LocalDate.of(2026, 10, 23), "DIR-58", -17.7612, -63.1825, 4);
 
         @Test
         @DisplayName("crearParaEntrega() guarda el destino y no emite eventos")
         void guardaElDestino() {
-            PaqueteEtiquetado paquete = PaqueteEtiquetado.crearParaEntrega(PacienteId.de("PAC-1024"), "orden-1", destino);
+            PaqueteEtiquetado paquete =
+                    PaqueteEtiquetado.crearParaEntrega(PacienteId.de("PAC-1024"), "orden-1", destino);
 
             assertThat(paquete.destino()).contains(destino);
             assertThat(paquete.estado()).isEqualTo(EstadoPaquete.ENVASADO_PENDIENTE);
@@ -215,7 +216,8 @@ class PaqueteEtiquetadoTest {
         @Test
         @DisplayName("PaqueteListo lleva el destino y lo impreso en la etiqueta")
         void paqueteListoLlevaDestinoYEtiqueta() {
-            PaqueteEtiquetado paquete = PaqueteEtiquetado.crearParaEntrega(PacienteId.de("PAC-1024"), "orden-1", destino);
+            PaqueteEtiquetado paquete =
+                    PaqueteEtiquetado.crearParaEntrega(PacienteId.de("PAC-1024"), "orden-1", destino);
             paquete.registrarEnvasado();
             paquete.generarEtiqueta(datosCompletos());
 
@@ -244,8 +246,13 @@ class PaqueteEtiquetadoTest {
         @Test
         @DisplayName("reconstituir() con destino lo conserva y no emite eventos")
         void reconstituirConservaElDestino() {
-            PaqueteEtiquetado paquete = PaqueteEtiquetado.reconstituir(PaqueteId.de("paquete-1"),
-                    PacienteId.de("PAC-1024"), "orden-1", EstadoPaquete.ENVASADO, null, destino);
+            PaqueteEtiquetado paquete = PaqueteEtiquetado.reconstituir(
+                    PaqueteId.de("paquete-1"),
+                    PacienteId.de("PAC-1024"),
+                    "orden-1",
+                    EstadoPaquete.ENVASADO,
+                    null,
+                    destino);
 
             assertThat(paquete.destino()).contains(destino);
             assertThat(paquete.estado()).isEqualTo(EstadoPaquete.ENVASADO);

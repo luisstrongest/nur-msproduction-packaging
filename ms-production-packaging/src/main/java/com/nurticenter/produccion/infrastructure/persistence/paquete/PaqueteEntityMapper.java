@@ -17,10 +17,7 @@ final class PaqueteEntityMapper {
 
     static PaqueteJpaEntity aEntidad(PaqueteEtiquetado paquete) {
         PaqueteJpaEntity entidad = new PaqueteJpaEntity(
-                paquete.id().valor(),
-                paquete.pacienteId().valor(),
-                paquete.ordenId(),
-                paquete.estado());
+                paquete.id().valor(), paquete.pacienteId().valor(), paquete.ordenId(), paquete.estado());
 
         Etiqueta etiqueta = paquete.etiqueta();
         if (etiqueta != null) {
@@ -36,9 +33,15 @@ final class PaqueteEntityMapper {
                     codigo.generadoEn(),
                     etiqueta.fechaGeneracion());
         }
-        paquete.destino().ifPresent(d -> entidad.asignarDestino(
-                d.idCalendarioDia(), d.idSuscripcion(), d.fechaEntrega(),
-                d.idDireccion(), d.latitud(), d.longitud(), d.nroPorciones()));
+        paquete.destino()
+                .ifPresent(d -> entidad.asignarDestino(
+                        d.idCalendarioDia(),
+                        d.idSuscripcion(),
+                        d.fechaEntrega(),
+                        d.idDireccion(),
+                        d.latitud(),
+                        d.longitud(),
+                        d.nroPorciones()));
         return entidad;
     }
 
@@ -50,13 +53,10 @@ final class PaqueteEntityMapper {
                     entidad.getEtiquetaNumero(),
                     entidad.getEtiquetaReferencia(),
                     entidad.getEtiquetaCiudad());
-            CodigoIdentificacion codigo = CodigoIdentificacion.de(
-                    entidad.getCodigoValor(), entidad.getCodigoGeneradoEn());
+            CodigoIdentificacion codigo =
+                    CodigoIdentificacion.de(entidad.getCodigoValor(), entidad.getCodigoGeneradoEn());
             etiqueta = Etiqueta.reconstituir(
-                    entidad.getEtiquetaNombrePaciente(),
-                    direccion,
-                    codigo,
-                    entidad.getEtiquetaFechaGeneracion());
+                    entidad.getEtiquetaNombrePaciente(), direccion, codigo, entidad.getEtiquetaFechaGeneracion());
         }
         return PaqueteEtiquetado.reconstituir(
                 PaqueteId.de(entidad.getId()),

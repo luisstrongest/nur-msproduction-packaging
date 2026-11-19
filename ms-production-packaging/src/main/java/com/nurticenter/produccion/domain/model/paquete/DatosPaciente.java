@@ -15,15 +15,11 @@ import java.util.Objects;
  *
  * Contiene PacienteId (referencia opaca) + datos minimos para la etiqueta.
  */
-public record DatosPaciente(
-        PacienteId id,
-        String nombreCompleto,
-        DireccionImpresa direccionDelDia
-) {
+public record DatosPaciente(PacienteId id, String nombreCompleto, DireccionImpresa direccionDelDia) {
     public DatosPaciente {
-        Objects.requireNonNull(id,             "PacienteId es obligatorio.");
+        Objects.requireNonNull(id, "PacienteId es obligatorio.");
         Objects.requireNonNull(nombreCompleto, "El nombre del paciente es obligatorio.");
-        Objects.requireNonNull(direccionDelDia,"La direccion del dia es obligatoria.");
+        Objects.requireNonNull(direccionDelDia, "La direccion del dia es obligatoria.");
     }
 
     /**

@@ -12,7 +12,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,16 +38,12 @@ public class OrdenJpaEntity {
     private EstadoOrden estado;
 
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(
-            name = "orden_item",
-            joinColumns = @JoinColumn(name = "orden_id"))
+    @CollectionTable(name = "orden_item", joinColumns = @JoinColumn(name = "orden_id"))
     @OrderColumn(name = "posicion")
     private List<ItemOrdenEmbeddable> items = new ArrayList<>();
 
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(
-            name = "orden_paquete_generado",
-            joinColumns = @JoinColumn(name = "orden_id"))
+    @CollectionTable(name = "orden_paquete_generado", joinColumns = @JoinColumn(name = "orden_id"))
     @Column(name = "paquete_id")
     @OrderColumn(name = "posicion")
     private List<String> paqueteIds = new ArrayList<>();
@@ -64,8 +59,12 @@ public class OrdenJpaEntity {
         // requerido por JPA
     }
 
-    public OrdenJpaEntity(String id, LocalDate fechaProduccion, EstadoOrden estado,
-                          List<ItemOrdenEmbeddable> items, List<String> paqueteIds) {
+    public OrdenJpaEntity(
+            String id,
+            LocalDate fechaProduccion,
+            EstadoOrden estado,
+            List<ItemOrdenEmbeddable> items,
+            List<String> paqueteIds) {
         this.id = id;
         this.fechaProduccion = fechaProduccion;
         this.estado = estado;
@@ -82,11 +81,31 @@ public class OrdenJpaEntity {
         return idCalendario != null;
     }
 
-    public String getId()                       { return id; }
-    public LocalDate getFechaProduccion()       { return fechaProduccion; }
-    public EstadoOrden getEstado()              { return estado; }
-    public List<ItemOrdenEmbeddable> getItems() { return items; }
-    public List<String> getPaqueteIds()         { return paqueteIds; }
-    public String getIdCalendario()             { return idCalendario; }
-    public LocalDate getFechaEntrega()          { return fechaEntrega; }
+    public String getId() {
+        return id;
+    }
+
+    public LocalDate getFechaProduccion() {
+        return fechaProduccion;
+    }
+
+    public EstadoOrden getEstado() {
+        return estado;
+    }
+
+    public List<ItemOrdenEmbeddable> getItems() {
+        return items;
+    }
+
+    public List<String> getPaqueteIds() {
+        return paqueteIds;
+    }
+
+    public String getIdCalendario() {
+        return idCalendario;
+    }
+
+    public LocalDate getFechaEntrega() {
+        return fechaEntrega;
+    }
 }

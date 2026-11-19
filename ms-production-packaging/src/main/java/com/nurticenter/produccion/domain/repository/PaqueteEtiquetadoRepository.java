@@ -4,7 +4,6 @@ import com.nurticenter.produccion.domain.model.paquete.EstadoPaquete;
 import com.nurticenter.produccion.domain.model.paquete.PacienteId;
 import com.nurticenter.produccion.domain.model.paquete.PaqueteEtiquetado;
 import com.nurticenter.produccion.domain.model.paquete.PaqueteId;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;

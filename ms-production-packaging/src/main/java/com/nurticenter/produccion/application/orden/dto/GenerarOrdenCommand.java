@@ -12,10 +12,7 @@ import java.util.List;
  * Es un DTO de la capa de aplicacion: datos planos, sin comportamiento de dominio.
  * La capa de aplicacion (ACL) lo traduce a los ItemOrden del dominio.
  */
-public record GenerarOrdenCommand(
-        LocalDate fechaProduccion,
-        List<ItemCommand> items
-) {
+public record GenerarOrdenCommand(LocalDate fechaProduccion, List<ItemCommand> items) {
 
     /**
      * Item del calendario consolidado: una receta con la porcion por paciente
@@ -26,7 +23,6 @@ public record GenerarOrdenCommand(
             String nombreReceta,
             int numeroPacientes,
             double cantidadPorcion,
-            String unidadMedida,   // GRAMOS | MILILITROS | UNIDADES
-            String descripcionPorcion
-    ) {}
+            String unidadMedida, // GRAMOS | MILILITROS | UNIDADES
+            String descripcionPorcion) {}
 }

@@ -5,7 +5,6 @@ import com.nurticenter.produccion.domain.model.orden.OrdenDeProduccion;
 import com.nurticenter.produccion.domain.model.orden.OrdenId;
 import com.nurticenter.produccion.domain.model.orden.OrigenCalendario;
 import com.nurticenter.produccion.domain.shared.Porcion;
-
 import java.util.List;
 
 /**
@@ -17,23 +16,17 @@ final class OrdenEntityMapper {
     private OrdenEntityMapper() {}
 
     static OrdenJpaEntity aEntidad(OrdenDeProduccion orden) {
-        List<ItemOrdenEmbeddable> items = orden.items().stream()
-                .map(OrdenEntityMapper::aItemEmbeddable)
-                .toList();
+        List<ItemOrdenEmbeddable> items =
+                orden.items().stream().map(OrdenEntityMapper::aItemEmbeddable).toList();
         OrdenJpaEntity entidad = new OrdenJpaEntity(
-                orden.id().valor(),
-                orden.fechaProduccion(),
-                orden.estado(),
-                items,
-                orden.paqueteIds());
+                orden.id().valor(), orden.fechaProduccion(), orden.estado(), items, orden.paqueteIds());
         orden.origen().ifPresent(o -> entidad.asignarOrigen(o.idCalendario(), o.fechaEntrega()));
         return entidad;
     }
 
     static OrdenDeProduccion aDominio(OrdenJpaEntity entidad) {
-        List<ItemOrden> items = entidad.getItems().stream()
-                .map(OrdenEntityMapper::aItemDominio)
-                .toList();
+        List<ItemOrden> items =
+                entidad.getItems().stream().map(OrdenEntityMapper::aItemDominio).toList();
         return OrdenDeProduccion.reconstituir(
                 OrdenId.de(entidad.getId()),
                 entidad.getFechaProduccion(),
@@ -60,10 +53,6 @@ final class OrdenEntityMapper {
     private static ItemOrden aItemDominio(ItemOrdenEmbeddable e) {
         Porcion porcion = new Porcion(e.getPorcionCantidad(), e.getPorcionUnidad(), e.getPorcionDescripcion());
         return ItemOrden.reconstituir(
-                e.getRecetaId(),
-                e.getNombreReceta(),
-                e.getCantidadTotal(),
-                porcion,
-                e.getEstado());
+                e.getRecetaId(), e.getNombreReceta(), e.getCantidadTotal(), porcion, e.getEstado());
     }
 }

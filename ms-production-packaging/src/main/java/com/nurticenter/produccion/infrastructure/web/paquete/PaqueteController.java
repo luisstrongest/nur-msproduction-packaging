@@ -8,6 +8,8 @@ import com.nurticenter.produccion.infrastructure.web.paquete.dto.PaqueteResponse
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.beans.PropertyEditorSupport;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,15 +22,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.beans.PropertyEditorSupport;
-import java.util.List;
-
 /**
  * Controller REST del agregado PaqueteEtiquetado.
  */
 @RestController
 @RequestMapping("/api/v1/paquetes")
-@Tag(name = "Paquetes Etiquetados",
+@Tag(
+        name = "Paquetes Etiquetados",
         description = "Ciclo de vida: ENVASADO_PENDIENTE -> ENVASADO -> ETIQUETADO -> LISTO")
 public class PaqueteController {
 
@@ -54,17 +54,21 @@ public class PaqueteController {
     @Operation(summary = "Listar paquetes por orden o por estado")
     @GetMapping
     public List<PaqueteResponse> listar(
-            @RequestParam(required = false) String ordenId,
-            @RequestParam(required = false) EstadoPaquete estado) {
+            @RequestParam(required = false) String ordenId, @RequestParam(required = false) EstadoPaquete estado) {
         if (ordenId != null) {
-            return servicio.listarPorOrden(ordenId).stream().map(PaqueteResponse::desde).toList();
+            return servicio.listarPorOrden(ordenId).stream()
+                    .map(PaqueteResponse::desde)
+                    .toList();
         }
         if (estado != null) {
-            return servicio.listarPorEstado(estado).stream().map(PaqueteResponse::desde).toList();
+            return servicio.listarPorEstado(estado).stream()
+                    .map(PaqueteResponse::desde)
+                    .toList();
         }
         // Sin filtros: devuelve los paquetes LISTOS pendientes de transferencia a BC5.
         return servicio.listarListosPendientesDeTransferencia().stream()
-                .map(PaqueteResponse::desde).toList();
+                .map(PaqueteResponse::desde)
+                .toList();
     }
 
     @Operation(summary = "Registrar envasado (ENVASADO_PENDIENTE -> ENVASADO)")
@@ -75,8 +79,7 @@ public class PaqueteController {
 
     @Operation(summary = "Generar etiqueta (ENVASADO -> ETIQUETADO)")
     @PostMapping("/{id}/etiquetar")
-    public PaqueteResponse etiquetar(@PathVariable String id,
-                                     @Valid @RequestBody GenerarEtiquetaRequest request) {
+    public PaqueteResponse etiquetar(@PathVariable String id, @Valid @RequestBody GenerarEtiquetaRequest request) {
         return PaqueteResponse.desde(servicio.generarEtiqueta(id, request.aComando()));
     }
 

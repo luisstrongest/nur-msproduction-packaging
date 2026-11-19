@@ -2,7 +2,6 @@ package com.nurticenter.produccion.domain.model.orden;
 
 import com.nurticenter.produccion.domain.event.OrdenCompletada;
 import com.nurticenter.produccion.domain.event.OrdenGenerada;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -30,32 +29,27 @@ public class OrdenDeProduccion {
     private EstadoOrden estado;
     private final List<ItemOrden> items;
     private final List<String> paqueteIdsGenerados; // referencias a PaqueteEtiquetado (solo Id)
-    private final OrigenCalendario origen;          // null si la orden se creo a mano
+    private final OrigenCalendario origen; // null si la orden se creo a mano
 
     // -- Eventos pendientes de publicacion (patron outbox) -------------------------
     private final List<Object> eventos;
 
     // -- Constructor privado - solo Factory Method ----------------------------------
-    private OrdenDeProduccion(OrdenId id, LocalDate fechaProduccion, List<ItemOrden> items,
-                              OrigenCalendario origen) {
+    private OrdenDeProduccion(OrdenId id, LocalDate fechaProduccion, List<ItemOrden> items, OrigenCalendario origen) {
         if (items == null || items.isEmpty()) {
             throw new OrdenSinItemsException("Una OrdenDeProduccion debe tener al menos un ItemOrden.");
         }
-        this.id               = id;
-        this.fechaProduccion  = fechaProduccion;
-        this.origen           = origen;
-        this.estado           = EstadoOrden.PENDIENTE;
-        this.items            = new ArrayList<>(items);
+        this.id = id;
+        this.fechaProduccion = fechaProduccion;
+        this.origen = origen;
+        this.estado = EstadoOrden.PENDIENTE;
+        this.items = new ArrayList<>(items);
         this.paqueteIdsGenerados = new ArrayList<>();
-        this.eventos          = new ArrayList<>();
+        this.eventos = new ArrayList<>();
 
         // Registra el evento de creacion
-        this.eventos.add(new OrdenGenerada(
-                this.id.valor(),
-                this.fechaProduccion,
-                this.items.size(),
-                LocalDateTime.now()
-        ));
+        this.eventos.add(
+                new OrdenGenerada(this.id.valor(), this.fechaProduccion, this.items.size(), LocalDateTime.now()));
     }
 
     // -- Factory Method (DIP: el dominio no usa new con parametros externos) -------
@@ -78,22 +72,27 @@ public class OrdenDeProduccion {
      *
      * @param origen calendario de BC3 que origina la orden
      */
-    public static OrdenDeProduccion crearDesdeCalendario(LocalDate fechaProduccion, List<ItemOrden> items,
-                                                         OrigenCalendario origen) {
+    public static OrdenDeProduccion crearDesdeCalendario(
+            LocalDate fechaProduccion, List<ItemOrden> items, OrigenCalendario origen) {
         Objects.requireNonNull(origen, "El origen del calendario es obligatorio.");
         return new OrdenDeProduccion(OrdenId.nuevo(), fechaProduccion, items, origen);
     }
 
     // -- Constructor de reconstitucion (para la capa de infraestructura) -----------
-    private OrdenDeProduccion(OrdenId id, LocalDate fechaProduccion, EstadoOrden estado,
-                              List<ItemOrden> items, List<String> paqueteIds, OrigenCalendario origen) {
-        this.id                  = id;
-        this.fechaProduccion     = fechaProduccion;
-        this.origen              = origen;
-        this.estado              = estado;
-        this.items               = new ArrayList<>(items);
+    private OrdenDeProduccion(
+            OrdenId id,
+            LocalDate fechaProduccion,
+            EstadoOrden estado,
+            List<ItemOrden> items,
+            List<String> paqueteIds,
+            OrigenCalendario origen) {
+        this.id = id;
+        this.fechaProduccion = fechaProduccion;
+        this.origen = origen;
+        this.estado = estado;
+        this.items = new ArrayList<>(items);
         this.paqueteIdsGenerados = new ArrayList<>(paqueteIds);
-        this.eventos             = new ArrayList<>();
+        this.eventos = new ArrayList<>();
         // No se registra OrdenGenerada: la orden ya existia; solo se rehidrata desde la BD.
     }
 
@@ -102,16 +101,19 @@ public class OrdenDeProduccion {
      * NO emite eventos: representa un estado ya existente, no un hecho nuevo.
      * Uso exclusivo de los adaptadores de persistencia (infraestructura).
      */
-    public static OrdenDeProduccion reconstituir(OrdenId id, LocalDate fechaProduccion,
-                                                 EstadoOrden estado, List<ItemOrden> items,
-                                                 List<String> paqueteIds) {
+    public static OrdenDeProduccion reconstituir(
+            OrdenId id, LocalDate fechaProduccion, EstadoOrden estado, List<ItemOrden> items, List<String> paqueteIds) {
         return reconstituir(id, fechaProduccion, estado, items, paqueteIds, null);
     }
 
     /** Igual que el anterior, para una orden que vino de un calendario de BC3 (origen puede ser null). */
-    public static OrdenDeProduccion reconstituir(OrdenId id, LocalDate fechaProduccion,
-                                                 EstadoOrden estado, List<ItemOrden> items,
-                                                 List<String> paqueteIds, OrigenCalendario origen) {
+    public static OrdenDeProduccion reconstituir(
+            OrdenId id,
+            LocalDate fechaProduccion,
+            EstadoOrden estado,
+            List<ItemOrden> items,
+            List<String> paqueteIds,
+            OrigenCalendario origen) {
         return new OrdenDeProduccion(id, fechaProduccion, estado, items, paqueteIds, origen);
     }
 
@@ -124,8 +126,7 @@ public class OrdenDeProduccion {
     public void iniciarPreparacion() {
         if (this.estado != EstadoOrden.PENDIENTE) {
             throw new TransicionEstadoInvalidaException(
-                    "Solo se puede iniciar la preparacion desde estado PENDIENTE. Estado actual: " + this.estado
-            );
+                    "Solo se puede iniciar la preparacion desde estado PENDIENTE. Estado actual: " + this.estado);
         }
         this.estado = EstadoOrden.EN_PREPARACION;
     }
@@ -166,11 +167,9 @@ public class OrdenDeProduccion {
     public void completar() {
         if (this.estado != EstadoOrden.EN_PREPARACION) {
             throw new TransicionEstadoInvalidaException(
-                    "Solo se puede completar una orden EN_PREPARACION. Estado actual: " + this.estado
-            );
+                    "Solo se puede completar una orden EN_PREPARACION. Estado actual: " + this.estado);
         }
-        boolean hayItemsPendientes = this.items.stream()
-                .anyMatch(item -> item.estado() == EstadoItem.PENDIENTE);
+        boolean hayItemsPendientes = this.items.stream().anyMatch(item -> item.estado() == EstadoItem.PENDIENTE);
         if (hayItemsPendientes) {
             throw new ItemsPendientesException("No se puede completar la orden: hay items sin preparar.");
         }
@@ -181,8 +180,7 @@ public class OrdenDeProduccion {
                 this.origen,
                 calcularTotalPorciones(),
                 List.copyOf(this.paqueteIdsGenerados),
-                LocalDateTime.now()
-        ));
+                LocalDateTime.now()));
     }
 
     /**
@@ -190,19 +188,34 @@ public class OrdenDeProduccion {
      * Util para estimar el volumen de produccion del dia.
      */
     public int calcularTotalPorciones() {
-        return this.items.stream()
-                .mapToInt(ItemOrden::cantidadTotal)
-                .sum();
+        return this.items.stream().mapToInt(ItemOrden::cantidadTotal).sum();
     }
 
     // -- Consultas (getters inmutables) ------------------------------------------------
 
-    public OrdenId id()                      { return id; }
-    public LocalDate fechaProduccion()       { return fechaProduccion; }
-    public EstadoOrden estado()              { return estado; }
-    public List<ItemOrden> items()           { return Collections.unmodifiableList(items); }
-    public List<String> paqueteIds()         { return Collections.unmodifiableList(paqueteIdsGenerados); }
-    public Optional<OrigenCalendario> origen() { return Optional.ofNullable(origen); }
+    public OrdenId id() {
+        return id;
+    }
+
+    public LocalDate fechaProduccion() {
+        return fechaProduccion;
+    }
+
+    public EstadoOrden estado() {
+        return estado;
+    }
+
+    public List<ItemOrden> items() {
+        return Collections.unmodifiableList(items);
+    }
+
+    public List<String> paqueteIds() {
+        return Collections.unmodifiableList(paqueteIdsGenerados);
+    }
+
+    public Optional<OrigenCalendario> origen() {
+        return Optional.ofNullable(origen);
+    }
 
     /**
      * Retorna y limpia los eventos pendientes de publicacion.
@@ -220,8 +233,6 @@ public class OrdenDeProduccion {
         return this.items.stream()
                 .filter(i -> i.recetaId().equals(recetaId))
                 .findFirst()
-                .orElseThrow(() -> new ItemNoEncontradoException(
-                        "No existe un ItemOrden con RecetaId: " + recetaId
-                ));
+                .orElseThrow(() -> new ItemNoEncontradoException("No existe un ItemOrden con RecetaId: " + recetaId));
     }
 }

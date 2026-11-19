@@ -8,6 +8,8 @@ import com.nurticenter.produccion.infrastructure.web.orden.dto.OrdenResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,15 +20,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.LocalDate;
-import java.util.List;
-
 /**
  * Controller REST del agregado OrdenDeProduccion.
  */
 @RestController
 @RequestMapping("/api/v1/ordenes")
-@Tag(name = "Ordenes de Produccion",
+@Tag(
+        name = "Ordenes de Produccion",
         description = "Ciclo de vida de la orden: PENDIENTE -> EN_PREPARACION -> COMPLETADA")
 public class OrdenController {
 
@@ -53,8 +53,7 @@ public class OrdenController {
     @Operation(summary = "Listar ordenes por estado, o buscar la orden de una fecha")
     @GetMapping
     public List<OrdenResponse> listar(
-            @RequestParam(required = false) EstadoOrden estado,
-            @RequestParam(required = false) LocalDate fecha) {
+            @RequestParam(required = false) EstadoOrden estado, @RequestParam(required = false) LocalDate fecha) {
         if (fecha != null) {
             return List.of(OrdenResponse.desde(servicio.buscarPorFecha(fecha)));
         }
@@ -85,12 +84,11 @@ public class OrdenController {
     /** Permite pasar el estado como texto (case-insensitive) en el query param. */
     @org.springframework.web.bind.annotation.InitBinder
     public void initBinder(org.springframework.web.bind.WebDataBinder binder) {
-        binder.registerCustomEditor(EstadoOrden.class,
-                new java.beans.PropertyEditorSupport() {
-                    @Override
-                    public void setAsText(String text) {
-                        setValue(EstadoOrden.valueOf(text.trim().toUpperCase()));
-                    }
-                });
+        binder.registerCustomEditor(EstadoOrden.class, new java.beans.PropertyEditorSupport() {
+            @Override
+            public void setAsText(String text) {
+                setValue(EstadoOrden.valueOf(text.trim().toUpperCase()));
+            }
+        });
     }
 }

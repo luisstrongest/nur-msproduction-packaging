@@ -12,16 +12,11 @@ import java.util.Objects;
  *   BC3: DireccionEntrega -> lo que el paciente configuro (editable)
  *   BC4: DireccionImpresa -> lo que esta impreso en el paquete (inmutable)
  */
-public record DireccionImpresa(
-        String calle,
-        String numero,
-        String referencia,
-        String ciudad
-) {
+public record DireccionImpresa(String calle, String numero, String referencia, String ciudad) {
     public DireccionImpresa {
-        Objects.requireNonNull(calle,   "La calle es obligatoria.");
-        Objects.requireNonNull(numero,  "El numero es obligatorio.");
-        Objects.requireNonNull(ciudad,  "La ciudad es obligatoria.");
+        Objects.requireNonNull(calle, "La calle es obligatoria.");
+        Objects.requireNonNull(numero, "El numero es obligatorio.");
+        Objects.requireNonNull(ciudad, "La ciudad es obligatoria.");
         // referencia es opcional (puede ser null o vacio)
     }
 

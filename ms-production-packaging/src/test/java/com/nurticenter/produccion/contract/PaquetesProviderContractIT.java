@@ -15,6 +15,8 @@ import com.nurticenter.produccion.domain.model.paquete.PaqueteEtiquetado;
 import com.nurticenter.produccion.domain.model.paquete.PaqueteId;
 import com.nurticenter.produccion.domain.repository.PaqueteEtiquetadoRepository;
 import com.nurticenter.produccion.infrastructure.persistence.paquete.SpringDataPaqueteRepository;
+import java.time.LocalDateTime;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestTemplate;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,9 +24,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
-
-import java.time.LocalDateTime;
-import java.util.UUID;
 
 /**
  * PRUEBAS DE CONTRATO - lado PROVEEDOR.
@@ -59,7 +58,7 @@ class PaquetesProviderContractIT {
     // cambia, el pacto trae otro @State y estos metodos dejan de casar: el fallo
     // aparece aqui, en el proveedor, que es donde tiene que aparecer.
     private static final String PAQUETE_LISTO_ID = "7f3e0f9c-4c2a-4f0a-9d21-1a2b3c4d5e6f";
-    private static final String ORDEN_ID         = "3c1e5b77-9a48-4d5e-8b1c-2f9d0e7a6b54";
+    private static final String ORDEN_ID = "3c1e5b77-9a48-4d5e-8b1c-2f9d0e7a6b54";
 
     @LocalServerPort
     private int puerto;
@@ -96,10 +95,10 @@ class PaquetesProviderContractIT {
 
     @State("existen 2 paquetes LISTOS pendientes de transferencia a BC5")
     void dosPaquetesListos() {
-        paquetes.guardar(paqueteListo(UUID.randomUUID().toString(), "PAC-1001",
-                UUID.randomUUID().toString(), "Maria Perez"));
-        paquetes.guardar(paqueteListo(UUID.randomUUID().toString(), "PAC-1002",
-                UUID.randomUUID().toString(), "Juan Gutierrez"));
+        paquetes.guardar(paqueteListo(
+                UUID.randomUUID().toString(), "PAC-1001", UUID.randomUUID().toString(), "Maria Perez"));
+        paquetes.guardar(paqueteListo(
+                UUID.randomUUID().toString(), "PAC-1002", UUID.randomUUID().toString(), "Juan Gutierrez"));
     }
 
     @State("existe el paquete LISTO con id " + PAQUETE_LISTO_ID)
@@ -135,8 +134,7 @@ class PaquetesProviderContractIT {
      * exige el formato PKG-XXXXXXXX y el proveedor tiene que demostrar que lo cumple
      * produciendolo como lo produce en real.
      */
-    private PaqueteEtiquetado paqueteListo(String paqueteId, String pacienteId,
-                                           String ordenId, String nombrePaciente) {
+    private PaqueteEtiquetado paqueteListo(String paqueteId, String pacienteId, String ordenId, String nombrePaciente) {
         PaqueteId id = PaqueteId.de(paqueteId);
         Etiqueta etiqueta = Etiqueta.reconstituir(
                 nombrePaciente,
@@ -144,7 +142,6 @@ class PaquetesProviderContractIT {
                 CodigoIdentificacion.generar(id),
                 LocalDateTime.of(2026, 9, 17, 8, 15, 30, 123_000_000));
 
-        return PaqueteEtiquetado.reconstituir(
-                id, PacienteId.de(pacienteId), ordenId, EstadoPaquete.LISTO, etiqueta);
+        return PaqueteEtiquetado.reconstituir(id, PacienteId.de(pacienteId), ordenId, EstadoPaquete.LISTO, etiqueta);
     }
 }

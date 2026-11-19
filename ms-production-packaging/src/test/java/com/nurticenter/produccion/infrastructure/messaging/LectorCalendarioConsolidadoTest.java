@@ -1,17 +1,16 @@
 package com.nurticenter.produccion.infrastructure.messaging;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nurticenter.produccion.application.calendario.dto.ProgramarProduccionCommand.EntregaCommand;
 import com.nurticenter.produccion.application.calendario.dto.ProgramarProduccionCommand.RecetaCommand;
+import java.time.LocalDate;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-
-import java.time.LocalDate;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * TEST UNITARIO - LectorCalendarioConsolidado (ACL de entrada).
@@ -22,7 +21,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @DisplayName("LectorCalendarioConsolidado (unit test)")
 class LectorCalendarioConsolidadoTest {
 
-    private static final String CALENDARIO = """
+    private static final String CALENDARIO =
+            """
             {
               "eventId": "3f2a0014-9c1e-4b7a-a1d2-7e5f0c8b1014",
               "eventName": "bc3.CalendarioConsolidadoCerrado",
@@ -77,10 +77,17 @@ class LectorCalendarioConsolidadoTest {
     void traduceLasEntregas() {
         EntregaCommand primera = lector.leer(CALENDARIO).comando().entregas().get(0);
 
-        assertThat(primera).isEqualTo(new EntregaCommand("CD-70011", "SUS-501", "PAC-1024", "DIR-58",
-                -17.7612, -63.1825, java.util.List.of(
-                        new RecetaCommand("REC-14", "Avena cocida", "08:00", 250),
-                        new RecetaCommand("REC-45", "Pechuga a la plancha", "19:30", 350))));
+        assertThat(primera)
+                .isEqualTo(new EntregaCommand(
+                        "CD-70011",
+                        "SUS-501",
+                        "PAC-1024",
+                        "DIR-58",
+                        -17.7612,
+                        -63.1825,
+                        java.util.List.of(
+                                new RecetaCommand("REC-14", "Avena cocida", "08:00", 250),
+                                new RecetaCommand("REC-45", "Pechuga a la plancha", "19:30", 350))));
     }
 
     @Test
@@ -120,15 +127,17 @@ class LectorCalendarioConsolidadoTest {
     }
 
     @ParameterizedTest(name = "[{index}] {2}")
-    @CsvSource(delimiter = '|', value = {
-            "\"eventId\": \"3f2a0014-9c1e-4b7a-a1d2-7e5f0c8b1014\"|\"eventId\": \"\"|Falta el campo eventId",
-            "\"correlationId\": \"corr-entrega-2026-10-23\"|\"x\": 1|Falta el campo correlationId",
-            "\"idCalendario\": \"CAL-20261023\"|\"idCalendario\": 7|Falta el campo idCalendario",
-            "\"fechaEntrega\": \"2026-10-23\"|\"fechaEntrega\": \"23/10/2026\"|Fecha invalida en fechaEntrega",
-            "\"idPaciente\": \"PAC-1031\"|\"idPaciente\": null|Falta el campo idPaciente",
-            "\"hora\": \"19:30\"|\"hora\": \"\"|Falta el campo hora",
-            "\"porcionGramos\": 350|\"porcionGramos\": \"350\"|Falta porcionGramos numerico"
-    })
+    @CsvSource(
+            delimiter = '|',
+            value = {
+                "\"eventId\": \"3f2a0014-9c1e-4b7a-a1d2-7e5f0c8b1014\"|\"eventId\": \"\"|Falta el campo eventId",
+                "\"correlationId\": \"corr-entrega-2026-10-23\"|\"x\": 1|Falta el campo correlationId",
+                "\"idCalendario\": \"CAL-20261023\"|\"idCalendario\": 7|Falta el campo idCalendario",
+                "\"fechaEntrega\": \"2026-10-23\"|\"fechaEntrega\": \"23/10/2026\"|Fecha invalida en fechaEntrega",
+                "\"idPaciente\": \"PAC-1031\"|\"idPaciente\": null|Falta el campo idPaciente",
+                "\"hora\": \"19:30\"|\"hora\": \"\"|Falta el campo hora",
+                "\"porcionGramos\": 350|\"porcionGramos\": \"350\"|Falta porcionGramos numerico"
+            })
     @DisplayName("Rechaza un calendario con campos obligatorios ausentes o invalidos")
     void rechazaCamposInvalidos(String original, String alterado, String mensaje) {
         String roto = CALENDARIO.replace(original, alterado);
@@ -141,7 +150,8 @@ class LectorCalendarioConsolidadoTest {
     @Test
     @DisplayName("Rechaza un calendario sin entregas")
     void rechazaSinEntregas() {
-        String sinEntregas = """
+        String sinEntregas =
+                """
                 {"eventId": "e-1", "eventName": "bc3.CalendarioConsolidadoCerrado", "correlationId": "c-1",
                  "data": {"idCalendario": "CAL-1", "fechaEntrega": "2026-10-23", "entregas": []}}
                 """;
@@ -154,7 +164,8 @@ class LectorCalendarioConsolidadoTest {
     @Test
     @DisplayName("Rechaza una entrega sin recetas")
     void rechazaEntregaSinRecetas() {
-        String sinRecetas = """
+        String sinRecetas =
+                """
                 {"eventId": "e-1", "eventName": "bc3.CalendarioConsolidadoCerrado", "correlationId": "c-1",
                  "data": {"idCalendario": "CAL-1", "fechaEntrega": "2026-10-23", "entregas": [
                    {"idCalendarioDia": "CD-1", "idSuscripcion": "SUS-1", "idPaciente": "PAC-1"}]}}

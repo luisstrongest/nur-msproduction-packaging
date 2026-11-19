@@ -21,14 +21,12 @@ public record DestinoEntrega(
         String idDireccion,
         Double latitud,
         Double longitud,
-        int nroPorciones
-) {
+        int nroPorciones) {
     public DestinoEntrega {
         Objects.requireNonNull(idCalendarioDia, "idCalendarioDia es obligatorio.");
-        Objects.requireNonNull(idSuscripcion,   "idSuscripcion es obligatorio.");
-        Objects.requireNonNull(fechaEntrega,    "fechaEntrega es obligatoria.");
-        if (nroPorciones <= 0)
-            throw new IllegalArgumentException("nroPorciones debe ser mayor a cero.");
+        Objects.requireNonNull(idSuscripcion, "idSuscripcion es obligatorio.");
+        Objects.requireNonNull(fechaEntrega, "fechaEntrega es obligatoria.");
+        if (nroPorciones <= 0) throw new IllegalArgumentException("nroPorciones debe ser mayor a cero.");
         if (latitud != null && (latitud < -90 || latitud > 90))
             throw new IllegalArgumentException("latitud fuera de rango: " + latitud);
         if (longitud != null && (longitud < -180 || longitud > 180))

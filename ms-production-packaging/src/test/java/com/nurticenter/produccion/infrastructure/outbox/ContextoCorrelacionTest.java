@@ -1,10 +1,10 @@
 package com.nurticenter.produccion.infrastructure.outbox;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 @DisplayName("ContextoCorrelacion (unit test)")
 class ContextoCorrelacionTest {
@@ -42,8 +42,9 @@ class ContextoCorrelacionTest {
     @DisplayName("Si la accion falla, la correlacion se limpia igual")
     void seLimpiaAunqueFalle() {
         assertThatThrownBy(() -> contexto.ejecutarCon("corr-1", () -> {
-            throw new IllegalStateException("fallo");
-        })).isInstanceOf(IllegalStateException.class);
+                    throw new IllegalStateException("fallo");
+                }))
+                .isInstanceOf(IllegalStateException.class);
 
         assertThat(contexto.actual()).isEmpty();
     }

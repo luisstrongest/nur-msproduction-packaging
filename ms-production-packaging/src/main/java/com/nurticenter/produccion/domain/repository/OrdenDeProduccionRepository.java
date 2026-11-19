@@ -3,7 +3,6 @@ package com.nurticenter.produccion.domain.repository;
 import com.nurticenter.produccion.domain.model.orden.EstadoOrden;
 import com.nurticenter.produccion.domain.model.orden.OrdenDeProduccion;
 import com.nurticenter.produccion.domain.model.orden.OrdenId;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;

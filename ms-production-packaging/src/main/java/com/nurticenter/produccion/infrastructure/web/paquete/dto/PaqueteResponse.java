@@ -2,7 +2,6 @@ package com.nurticenter.produccion.infrastructure.web.paquete.dto;
 
 import com.nurticenter.produccion.domain.model.paquete.Etiqueta;
 import com.nurticenter.produccion.domain.model.paquete.PaqueteEtiquetado;
-
 import java.time.LocalDateTime;
 
 /**
@@ -13,15 +12,11 @@ public record PaqueteResponse(
         String pacienteId,
         String ordenId,
         String estado,
-        EtiquetaResponse etiqueta   // null hasta el estado ETIQUETADO
-) {
+        EtiquetaResponse etiqueta // null hasta el estado ETIQUETADO
+        ) {
 
     public record EtiquetaResponse(
-            String nombrePaciente,
-            String direccion,
-            String codigoIdentificacion,
-            LocalDateTime fechaGeneracion
-    ) {
+            String nombrePaciente, String direccion, String codigoIdentificacion, LocalDateTime fechaGeneracion) {
         static EtiquetaResponse desde(Etiqueta etiqueta) {
             return new EtiquetaResponse(
                     etiqueta.nombrePaciente(),
@@ -32,9 +27,7 @@ public record PaqueteResponse(
     }
 
     public static PaqueteResponse desde(PaqueteEtiquetado paquete) {
-        EtiquetaResponse etiqueta = (paquete.etiqueta() != null)
-                ? EtiquetaResponse.desde(paquete.etiqueta())
-                : null;
+        EtiquetaResponse etiqueta = (paquete.etiqueta() != null) ? EtiquetaResponse.desde(paquete.etiqueta()) : null;
         return new PaqueteResponse(
                 paquete.id().valor(),
                 paquete.pacienteId().valor(),

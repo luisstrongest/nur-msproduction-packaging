@@ -1,11 +1,10 @@
 package com.nurticenter.produccion.infrastructure.persistence.orden;
 
 import com.nurticenter.produccion.domain.model.orden.EstadoOrden;
-import org.springframework.data.jpa.repository.JpaRepository;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 /**
  * Repositorio Spring Data JPA de bajo nivel para OrdenJpaEntity.
