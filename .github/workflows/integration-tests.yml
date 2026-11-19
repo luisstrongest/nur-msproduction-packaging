@@ -43,6 +43,10 @@ jobs:
       SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/nur_prod_it
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
+      # application-it.yml fija el driver y el dialecto de H2: sin estas dos, Hikari
+      # falla con "Driver org.h2.Driver claims to not accept jdbcUrl".
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+      SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.PostgreSQLDialect
       SPRING_JPA_HIBERNATE_DDL_AUTO: create-drop
 
     steps:
