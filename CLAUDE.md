@@ -80,9 +80,23 @@ escritor. El gate decide: exit 0 o no se acepta.
   flujos de integracion → SonarCloud con quality gate.
 - Nunca `--no-verify` ni `HUSKY=0`. Detalle: `docs/continuous-integration.md`.
 
+## Continuous Delivery
+
+- GitHub Actions `CD` (`.github/workflows/cd.yml`) arranca solo cuando el `CI` termina en
+  verde sobre `main`: build de la imagen → Docker Hub (`:<sha corto>` y `:latest`) →
+  `scp` de `deploy/` → SSH a `deploy.sh <sha>` en el servidor → verificación de
+  `/actuator/info` desde internet.
+- El servidor es **compartido**: el deploy corre con el usuario `deployer` y Docker
+  rootless. Nada de comandos globales (`docker system prune`, `docker image prune` sin
+  filtro, `docker compose down` de otros proyectos).
+- Producción usa `deploy/docker-compose.prod.yml` (imagen publicada, sin `build:`); el
+  `.env` vive solo en el servidor. `docker-compose.integration.yml` es solo para pruebas.
+- Los `.sh` se guardan con LF (`.gitattributes`). Detalle: `docs/continuous-delivery.md`.
+
 ## Documentación
 
 - `docs/pruebas-unitarias.md`, `docs/pruebas-integracion.md`, `docs/pruebas-contrato.md`
 - `docs/entorno-pruebas-ai.md` — el entorno de generación asistida por IA
 - `docs/proyecto-final-testing.md` — la entrega del Proyecto Final: requisito → evidencia
 - `docs/continuous-integration.md` — Husky, lint-staged, GitHub Actions y SonarCloud
+- `docs/continuous-delivery.md` — imagen en Docker Hub, deploy por SSH y servidor rootless
