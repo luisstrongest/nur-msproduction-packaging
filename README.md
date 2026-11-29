@@ -1,5 +1,10 @@
 # ms-production-packaging
 
+[![CI](https://github.com/luisstrongest/nur-msproduction-packaging/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/luisstrongest/nur-msproduction-packaging/actions/workflows/ci.yml)
+[![CD](https://github.com/luisstrongest/nur-msproduction-packaging/actions/workflows/cd.yml/badge.svg)](https://github.com/luisstrongest/nur-msproduction-packaging/actions/workflows/cd.yml)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=luisstrongest_nur-msproduction-packaging&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=luisstrongest_nur-msproduction-packaging)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=luisstrongest_nur-msproduction-packaging&metric=coverage)](https://sonarcloud.io/summary/new_code?id=luisstrongest_nur-msproduction-packaging)
+
 > **Bounded Context:** BC4 · Producción y preparación
 > **Clasificación DDD:** Supporting Domain
 > **Stack:** Spring Boot 3.4, Maven, Java 21
@@ -540,3 +545,20 @@ igual, el pacto tenía todo el cuerpo en *matchers* de tipo y no comprobaba nada
 característico de un contrato generado por IA, e invisible en el resumen verde.
 
 Guía completa: [`docs/pruebas-contrato.md`](docs/pruebas-contrato.md).
+
+## CI/CD
+
+Cada push a `main` recorre el ciclo completo en GitHub Actions, sin pasos manuales:
+
+```
+push a main → CI (spotless → tests + JaCoCo → integración → SonarCloud)
+            → CD (docker build → Docker Hub :<sha> → SSH al servidor → deploy.sh → /actuator/info)
+```
+
+| Etapa | Workflow | Detalle |
+| :---- | :------- | :------ |
+| Continuous Integration | [`ci.yml`](.github/workflows/ci.yml) | [`docs/continuous-integration.md`](docs/continuous-integration.md) |
+| Continuous Delivery | [`cd.yml`](.github/workflows/cd.yml) | [`docs/continuous-delivery.md`](docs/continuous-delivery.md) |
+
+La versión desplegada se consulta en `http://<servidor>:8082/actuator/info`: muestra el sha
+del commit y la hora del deploy.
