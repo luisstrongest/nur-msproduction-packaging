@@ -1,0 +1,62 @@
+# =============================================================================
+# Ambiente de PRODUCCION (VPS) - BC4 (ms-production-packaging)
+#
+# Diferencias con docker-compose.integration.yml:
+#   - no compila nada: usa la imagen que el workflow de CD subio a Docker Hub
+#     (luisstrongest/ms-production-packaging:<sha corto>);
+#   - la base de datos es PERSISTENTE (volumen pgdata): sobrevive a cada deploy;
+#   - las credenciales salen de .env, que vive solo en el servidor (ver .env.example);
+#   - Postgres no publica puertos: solo la app lo ve, por la red interna del compose.
+#
+# No se invoca a mano: lo usa deploy.sh, que exporta IMAGE_TAG y DEPLOYED_AT.
+# =============================================================================
+
+name: bc4
+
+services:
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?definir POSTGRES_DB en .env}
+      POSTGRES_USER: ${POSTGRES_USER:?definir POSTGRES_USER en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?definir POSTGRES_PASSWORD en .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # $$ difiere la expansion al shell del contenedor, que si tiene estas variables
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    image: ${IMAGE_NAME:-luisstrongest/ms-production-packaging}:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      # Sobrescriben application.yml sin tocarlo (binding relajado de Spring Boot)
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_JPA_SHOW_SQL: "false"
+      # /actuator/info muestra que version esta corriendo: es la evidencia del deploy
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info
+      MANAGEMENT_INFO_ENV_ENABLED: "true"
+      INFO_APP_VERSION: ${IMAGE_TAG:-latest}
+      INFO_APP_DEPLOYED_AT: ${DEPLOYED_AT:-desconocido}
+    ports:
+      - "${APP_PORT:-8082}:8082"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # La imagen es alpine: wget viene en busybox, curl no esta instalado.
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:8082/actuator/health | grep -q UP"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 30s
+
+volumes:
+  pgdata:

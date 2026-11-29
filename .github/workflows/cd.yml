@@ -1,0 +1,155 @@
+# =============================================================================
+# Pipeline de Continuous Delivery del microservicio BC4 (ms-production-packaging).
+#
+# Es el ciclo del taller de CD (repo del docente: .github/workflows/main.yml, que usa
+# Harbor; aqui el registro es Docker Hub):
+#
+#   CI en verde sobre main
+#     -> build-and-push: docker build en el runner y push a Docker Hub
+#                        (etiquetas :latest y :<sha corto>)
+#     -> deploy:         copia deploy/ al servidor y llama por SSH a deploy.sh <sha>,
+#                        que hace docker compose pull + up -d y espera /actuator/health
+#     -> verificacion:   el runner consulta /actuator/info desde afuera
+#
+# Disparo manual (Actions > CD > Run workflow):
+#   - sin etiqueta: compila y despliega el commit de la rama elegida;
+#   - con etiqueta (sha corto ya publicado): solo despliega esa version (rollback).
+#
+# Secretos (Settings > Secrets and variables > Actions):
+#   DOCKERHUB_USERNAME, DOCKERHUB_TOKEN   access token de Docker Hub (Read & Write)
+#   SSH_HOST, SSH_USER, SSH_PRIVATE_KEY   servidor, usuario 'deployer' y su llave ed25519
+#   SSH_PORT                              opcional; 22 si no se define
+# =============================================================================
+name: CD
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: ["main"]
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Etiqueta ya publicada a desplegar (sha corto). Vacio = compilar el commit actual"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+# Nunca dos deploys a la vez sobre el mismo servidor; el segundo espera al primero.
+concurrency:
+  group: cd-produccion
+  cancel-in-progress: false
+
+env:
+  IMAGE_NAME: luisstrongest/ms-production-packaging
+  DEPLOY_DIR: /home/deployer/bc4
+  APP_PORT: "8082"
+
+jobs:
+  build-and-push:
+    name: Compilar imagen y publicar en Docker Hub
+    # Solo si el CI paso (o disparo manual sin etiqueta).
+    if: >-
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') ||
+      (github.event_name == 'workflow_dispatch' && inputs.image_tag == '')
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # workflow_run se ejecuta sobre main "actual": fijar el commit que valido el CI.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+
+      - name: Calcular etiqueta
+        id: meta
+        run: echo "tag=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Login en Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # El Dockerfile compila con Maven (multi-stage); los tests ya corrieron en el CI.
+      - name: Build y push
+        uses: docker/build-push-action@v6
+        with:
+          context: ./ms-production-packaging
+          push: true
+          tags: |
+            ${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.tag }}
+            ${{ env.IMAGE_NAME }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Desplegar en el servidor por SSH
+    needs: build-and-push
+    # always(): correr aunque build-and-push se haya saltado por un rollback manual.
+    if: >-
+      always() &&
+      (needs.build-and-push.result == 'success' ||
+       (github.event_name == 'workflow_dispatch' && inputs.image_tag != ''))
+    runs-on: ubuntu-latest
+    environment: produccion
+    env:
+      TAG: ${{ needs.build-and-push.outputs.tag || inputs.image_tag }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: deploy
+
+      # El repo es la fuente de verdad del compose y del script: se copian en cada deploy.
+      - name: Copiar compose y script al servidor
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          source: "deploy/docker-compose.prod.yml,deploy/deploy.sh,deploy/.env.example"
+          target: ${{ env.DEPLOY_DIR }}
+          strip_components: 1
+
+      - name: Ejecutar deploy.sh
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          command_timeout: 10m
+          envs: TAG,DEPLOY_DIR
+          script: bash "$DEPLOY_DIR/deploy.sh" "$TAG"
+
+      # Prueba desde afuera: el puerto esta abierto y responde la version recien desplegada.
+      - name: Verificar desde internet
+        env:
+          HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          URL="http://$HOST:$APP_PORT/actuator/info"
+          for i in $(seq 1 10); do
+            if INFO="$(curl -fsS --max-time 5 "$URL")"; then break; fi
+            sleep 3
+          done
+          echo "$INFO"
+          echo "$INFO" | grep -q "\"version\":\"$TAG\"" || { echo "::error::$URL no muestra la version $TAG"; exit 1; }
+          {
+            echo "## Despliegue OK"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Imagen | \`$IMAGE_NAME:$TAG\` |"
+            echo "| Commit | \`${{ github.event.workflow_run.head_sha || github.sha }}\` |"
+            echo "| /actuator/info | \`$INFO\` |"
+          } >> "$GITHUB_STEP_SUMMARY"

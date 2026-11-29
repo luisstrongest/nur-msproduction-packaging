@@ -1,0 +1,4 @@
+# Los scripts que corren en Linux (runners de Actions, servidor de deploy) deben
+# tener fin de linea LF: con CRLF de Windows, bash falla con "$'\r': command not found".
+*.sh   text eol=lf
+mvnw   text eol=lf
