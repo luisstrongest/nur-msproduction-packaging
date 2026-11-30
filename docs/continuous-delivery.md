@@ -101,3 +101,7 @@ Igual que en la clase, el compose de producción se probó primero en local con 
 publicadas: deploy inicial sano, `/actuator/info` con la versión, un deploy con una etiqueta
 inexistente que termina en error sin tocar la versión en curso, y un segundo deploy que
 cambia la versión conservando los datos de Postgres.
+
+## Prueba de despliegue continuo para demostracion en video
+
+Aca comienza la grabacion
