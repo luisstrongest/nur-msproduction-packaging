@@ -2,26 +2,33 @@
 
 Aplicación del taller de Continuous Delivery del módulo 6 al microservicio BC4. El ciclo
 sigue al de [Continuous Integration](continuous-integration.md): cuando el CI termina en
-verde sobre `main`, GitHub Actions compila la imagen, la publica en Docker Hub y llama por
-SSH a un script en el servidor que actualiza y relanza los contenedores.
+PR aprobado y mergeado a `main`, el workflow **Release** compila y prueba de nuevo, publica la
+imagen en Docker Hub, llama por SSH a un script en el servidor que actualiza y relanza los
+contenedores, y deja el resultado del monitoreo post-release en el run (ver
+[monitoreo.md](monitoreo.md)).
 
 ## Flujo
 
 ```
-git push a main
+feature/* ──PR──▶ develop ──PR──▶ main          (main y develop protegidas: solo por PR)
+              │                │
+              ▼                ▼
+Build (.github/workflows/build.yml)   spotless → verify + JaCoCo → integración → SonarCloud
+                                      (check obligatorio para mergear)
+merge a main = push a main
    │
    ▼
-CI  (.github/workflows/ci.yml)        spotless → verify + JaCoCo → integración → SonarCloud
-   │ verde
-   ▼
-CD  (.github/workflows/cd.yml)
-   ├─ build-and-push   docker build (Dockerfile multi-stage) → Docker Hub
-   │                   luisstrongest/ms-production-packaging:<sha corto> y :latest
-   └─ deploy           scp deploy/ → servidor
-                       ssh → bash ~/bc4/deploy.sh <sha corto>
-                              docker compose pull + up -d
-                              espera /actuator/health = UP (si no, exit 1)
-                       curl http://<servidor>:8082/actuator/info  → debe mostrar <sha corto>
+Release (.github/workflows/release.yml)
+   ├─ build     ./mvnw verify (compilación + unitarias + JaCoCo) → integración → SonarCloud
+   └─ release   (needs: build)
+                docker build (Dockerfile multi-stage) → Docker Hub
+                   luisstrongest/ms-production-packaging:<sha corto> y :latest
+                scp deploy/ → servidor
+                ssh → bash ~/bc4/deploy.sh <sha corto>
+                       docker compose pull + up -d   (app, db y Dozzle)
+                       espera /actuator/health = UP (si no, exit 1)
+                curl http://<servidor>:8082/actuator/info  → debe mostrar <sha corto>
+                ssh → bash ~/bc4/monitor.sh 60  → estado, consumo y logs en el Summary
 ```
 
 | Taller del docente (.NET) | BC4 (Java) |
@@ -32,16 +39,17 @@ CD  (.github/workflows/cd.yml)
 | Compose con Postgres + API + cliente | Compose con Postgres + API (BC4 no tiene frontend) |
 | Cambio de título en el front como evidencia | `/actuator/info` muestra la versión y la hora del deploy |
 
-El CD **no vuelve a correr los tests**: solo arranca si el CI pasó (`workflow_run` con
-`conclusion == success`), y el Dockerfile compila con `-DskipTests`.
+Los tests corren en el job `build` del propio Release; `release` depende de él (`needs`) y
+el Dockerfile compila con `-DskipTests`.
 
 ## Archivos
 
 | Archivo | Rol |
 | :------ | :-- |
-| `.github/workflows/cd.yml` | Pipeline de CD (dos jobs + verificación desde internet) |
+| `.github/workflows/release.yml` | Pipeline de release (jobs `build` y `release`, verificación desde internet y monitoreo) |
 | `deploy/docker-compose.prod.yml` | Producción: imagen publicada (sin `build:`), Postgres con volumen persistente y sin puertos públicos |
 | `deploy/deploy.sh` | Script del servidor: `pull`, `up -d`, espera de salud, limpieza de imágenes viejas de BC4 |
+| `deploy/monitor.sh` | Monitoreo post-release: observa la app 60 s y reporta estado, consumo, errores y logs |
 | `deploy/.env.example` | Plantilla del `.env` del servidor (el real nunca se versiona) |
 | `.gitattributes` | Fuerza LF en `*.sh`: con CRLF, bash falla en Linux |
 
@@ -74,10 +82,9 @@ VPS Ubuntu 24.04 compartido con otros proyectos, por eso el deploy está **aisla
 
 ## Operación
 
-- **Deploy normal:** push a `main` → CI → CD, sin intervención.
-- **Redeploy o rollback:** Actions → *CD* → *Run workflow*. Sin etiqueta compila y despliega
-  el commit de la rama; con una etiqueta ya publicada (sha corto) solo la despliega. En el
-  servidor se conservan las 3 imágenes más recientes de BC4.
+- **Release normal:** merge de un PR a `main` → Release, sin intervención.
+- **Rollback:** por SSH, `bash ~/bc4/deploy.sh <sha anterior>`. En el servidor se conservan
+  las 3 imágenes más recientes de BC4 (y todas las etiquetas siguen en Docker Hub).
 - **A mano en el servidor:** `bash ~/bc4/deploy.sh <sha>`; la última versión desplegada
   queda en `~/bc4/.ultimo-despliegue`.
 - **Ver qué versión corre:** `curl http://<servidor>:8082/actuator/info`
@@ -91,7 +98,7 @@ VPS Ubuntu 24.04 compartido con otros proyectos, por eso el deploy está **aisla
   solo descarga la imagen ya probada.
 - **La etiqueta es el sha del commit**, no `latest`: cada deploy es trazable al commit que
   validó el CI y se puede volver a una versión anterior por su etiqueta.
-- **Un deploy a la vez** (`concurrency: cd-produccion`), sin cancelar el que está en curso.
+- **Un deploy a la vez** (`concurrency: release-produccion`), sin cancelar el que está en curso.
 - **La limpieza solo toca imágenes de BC4**: un `docker image prune` global en un servidor
   compartido borraría imágenes de otros proyectos.
 

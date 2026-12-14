@@ -10,11 +10,15 @@ description: "Usar antes de cada commit o push en este repositorio, o cuando se 
 | Momento | Herramienta | Que corre | Archivo |
 | :------ | :---------- | :-------- | :------ |
 | `git commit` | Husky `pre-commit` → lint-staged | Spotless (Palantir Java Format) sobre los `.java` preparados; corrige y re-agrega | `.husky/pre-commit`, `.lintstagedrc.mjs`, `tools/spotless.mjs` |
+| `git commit` | Husky `pre-commit` | `./mvnw test` (unitarias) si el commit toca `ms-production-packaging/src` o el `pom.xml` | `.husky/pre-commit` |
 | `git commit` | Husky `commit-msg` → commitlint | Conventional Commits con alcance obligatorio: `tipo(alcance): resumen` | `.husky/commit-msg`, `commitlint.config.js` |
 | `git push` | Husky `pre-push` | `./mvnw verify`: tests unitarios + umbral JaCoCo (85 % lineas / 80 % ramas) | `.husky/pre-push` |
-| push / PR a `main` | GitHub Actions `CI` | `spotless:check` → `verify` → flujos de integracion → SonarCloud (quality gate) | `.github/workflows/ci.yml` |
+| PR a `develop`/`main` (y al pedir review) | GitHub Actions `Build` | `spotless:check` → `verify` → flujos de integracion → SonarCloud (quality gate) | `.github/workflows/build.yml` |
+| push a `main` (merge) | GitHub Actions `Release` | job `build` (`verify` + integracion + SonarCloud) → job `release` (Docker Hub → SSH → `deploy.sh` → `monitor.sh`) | `.github/workflows/release.yml` |
 
 ## Reglas
+
+0. `main` y `develop` estan protegidas: se trabaja en `feature/*` y se integra por PR.
 
 1. **Nunca saltarse los hooks**: nada de `--no-verify` ni `HUSKY=0`. Si un hook falla, se corrige
    la causa.
