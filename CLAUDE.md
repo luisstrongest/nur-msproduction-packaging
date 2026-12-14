@@ -74,18 +74,23 @@ escritor. El gate decide: exit 0 o no se acepta.
 ## Continuous Integration
 
 - Antes de cada commit/push se carga la skill `ci-quality-gate`.
-- Husky + lint-staged: `pre-commit` formatea con Spotless los `.java` preparados,
-  `commit-msg` exige Conventional Commits con alcance, `pre-push` corre `./mvnw verify`.
-- GitHub Actions `CI` (`.github/workflows/ci.yml`): `spotless:check` → `verify` →
-  flujos de integracion → SonarCloud con quality gate.
+- Husky + lint-staged: `pre-commit` formatea con Spotless los `.java` preparados y corre
+  `./mvnw test` si el commit toca el microservicio, `commit-msg` exige Conventional Commits
+  con alcance, `pre-push` corre `./mvnw verify`.
+- GitHub Actions `Build` (`.github/workflows/build.yml`), solo en PR a `develop`/`main`
+  (también al pedir review): `spotless:check` → `verify` → flujos de integracion →
+  SonarCloud con quality gate.
+- `main` y `develop` están protegidas: los cambios entran por rama `feature/*` + PR.
 - Nunca `--no-verify` ni `HUSKY=0`. Detalle: `docs/continuous-integration.md`.
 
 ## Continuous Delivery
 
-- GitHub Actions `CD` (`.github/workflows/cd.yml`) arranca solo cuando el `CI` termina en
-  verde sobre `main`: build de la imagen → Docker Hub (`:<sha corto>` y `:latest`) →
-  `scp` de `deploy/` → SSH a `deploy.sh <sha>` en el servidor → verificación de
-  `/actuator/info` desde internet.
+- GitHub Actions `Release` (`.github/workflows/release.yml`), solo en push a `main`. Job
+  `build`: `verify` + integracion + SonarCloud. Job `release`: imagen → Docker Hub
+  (`:<sha corto>` y `:latest`) → `scp` de `deploy/` → SSH a `deploy.sh <sha>` →
+  `/actuator/info` desde internet → `monitor.sh` (monitoreo post-release).
+- Monitoreo: Dozzle en el servidor, solo en `127.0.0.1:8888` (túnel SSH). Detalle:
+  `docs/monitoreo.md`.
 - El servidor es **compartido**: el deploy corre con el usuario `deployer` y Docker
   rootless. Nada de comandos globales (`docker system prune`, `docker image prune` sin
   filtro, `docker compose down` de otros proyectos).
@@ -100,3 +105,5 @@ escritor. El gate decide: exit 0 o no se acepta.
 - `docs/proyecto-final-testing.md` — la entrega del Proyecto Final: requisito → evidencia
 - `docs/continuous-integration.md` — Husky, lint-staged, GitHub Actions y SonarCloud
 - `docs/continuous-delivery.md` — imagen en Docker Hub, deploy por SSH y servidor rootless
+- `docs/monitoreo.md` — Dozzle y el monitoreo post-release
+- `docs/proyecto-final-cicd.md` — la entrega CI/CD del Proyecto Final: requisito → evidencia
