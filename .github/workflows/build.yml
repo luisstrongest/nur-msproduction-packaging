@@ -1,5 +1,10 @@
 # =============================================================================
-# Pipeline de Continuous Integration del microservicio BC4 (ms-production-packaging).
+# Build: pipeline de Continuous Integration del microservicio BC4 (ms-production-packaging).
+#
+# Solo corre sobre PULL REQUESTS hacia develop o main: al abrirlos, con cada push nuevo
+# a la rama del PR y cuando se solicita un review. Un push directo no lo dispara (y
+# main/develop estan protegidas: solo reciben cambios por PR con este check en verde).
+# Lo que llega a main lo valida y despliega el workflow Release (release.yml).
 #
 # Es el mismo ciclo del taller de CI (repo del docente: .NET -> aqui Java/Maven):
 #
@@ -15,14 +20,19 @@
 # SonarCloud necesita el secreto SONAR_TOKEN (Settings > Secrets and variables >
 # Actions) y el "Automatic Analysis" del proyecto DESACTIVADO en sonarcloud.io.
 # =============================================================================
-name: CI
+name: Build
 
 on:
-  push:
-    branches: ["main"]
   pull_request:
-    branches: ["main"]
-  workflow_dispatch:
+    branches: ["main", "develop"]
+    # opened/synchronize/reopened son los tipos por defecto; review_requested agrega
+    # la corrida al pedir un review.
+    types: [opened, synchronize, reopened, review_requested]
+
+# Un push nuevo al PR cancela la corrida anterior del mismo PR.
+concurrency:
+  group: build-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 permissions:
   contents: read

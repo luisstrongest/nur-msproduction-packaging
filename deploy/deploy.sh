@@ -8,7 +8,7 @@
 #
 #   bash ~/bc4/deploy.sh 1a2b3c4
 #
-# Pasos: descarga la imagen, recrea solo lo que cambio y espera a que la app
+# Pasos: descarga la imagen, recrea solo lo que cambio (app y Dozzle) y espera a que la app
 # responda UP. Si no levanta, muestra los logs y termina con error, asi el job
 # de GitHub Actions queda en rojo.
 # =============================================================================
@@ -24,6 +24,9 @@ SOCKET_ROOTLESS="/run/user/$(id -u)/docker.sock"
 if [[ -z "${DOCKER_HOST:-}" && -S "$SOCKET_ROOTLESS" ]]; then
   export DOCKER_HOST="unix://$SOCKET_ROOTLESS"
 fi
+# Socket que Dozzle monta para leer los logs: el del mismo daemon que corre BC4.
+export DOCKER_SOCK="${DOCKER_HOST#unix://}"
+DOCKER_SOCK="${DOCKER_SOCK:-/var/run/docker.sock}"
 
 export IMAGE_TAG="${1:-${IMAGE_TAG:-latest}}"
 export DEPLOYED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -54,6 +57,12 @@ if [[ "$estado" != "healthy" ]]; then
 fi
 
 echo "${IMAGE_TAG} ${DEPLOYED_AT}" > .ultimo-despliegue
+
+# El monitoreo no bloquea el release, pero si Dozzle no esta corriendo se avisa.
+dozzle="$("${COMPOSE[@]}" ps -q dozzle)"
+if [[ -z "$dozzle" || "$(docker inspect -f '{{.State.Running}}' "$dozzle")" != "true" ]]; then
+  echo "AVISO: Dozzle (monitoreo de logs) no esta corriendo" >&2
+fi
 
 # Limpieza SOLO de las imagenes de BC4 (el servidor es compartido: nada de prune global).
 # Quedan las 3 mas recientes para un rollback; la que esta en uso no se puede borrar.

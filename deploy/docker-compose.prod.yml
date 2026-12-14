@@ -58,5 +58,33 @@ services:
       retries: 24
       start_period: 30s
 
+  # Monitoreo: Dozzle, visor web de logs de Docker en tiempo real (tambien CPU/memoria).
+  #   - Lee el socket del Docker ROOTLESS de 'deployer' (solo lectura): solo ve los
+  #     contenedores de BC4, nunca los del otro proyecto que vive en el servidor.
+  #   - Escucha SOLO en 127.0.0.1: no se abre ningun puerto en el firewall. Se entra por
+  #     tunel SSH:  ssh -L 8888:127.0.0.1:8888 deployer@<servidor>  ->  http://localhost:8888
+  #   - Sin acciones ni shell sobre los contenedores: es solo para mirar.
+  dozzle:
+    image: amir20/dozzle:v11.6.2
+    restart: unless-stopped
+    volumes:
+      - ${DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock:ro
+    environment:
+      DOZZLE_HOSTNAME: bc4-produccion
+      DOZZLE_NO_ANALYTICS: "true"
+      DOZZLE_DISABLE_SETUP_WIZARD: "true"
+      DOZZLE_ENABLE_ACTIONS: "false"
+      DOZZLE_ENABLE_SHELL: "false"
+      DOZZLE_RELEASE_CHECK_MODE: manual
+      DOZZLE_IMAGE_CHECK_MODE: "off"
+    ports:
+      - "127.0.0.1:${DOZZLE_PORT:-8888}:8080"
+    healthcheck:
+      test: ["CMD", "/dozzle", "healthcheck"]
+      interval: 10s
+      timeout: 30s
+      retries: 5
+      start_period: 15s
+
 volumes:
   pgdata:

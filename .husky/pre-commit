@@ -1,3 +1,17 @@
-# Lint/formato de los archivos preparados. En serie: cada tarea levanta una JVM de Maven
-# y varias en paralelo agotan la memoria con commits grandes.
+# 1. Formato: Spotless sobre los .java preparados (lint-staged los vuelve a agregar ya
+#    formateados). En serie: cada tarea levanta una JVM de Maven y varias en paralelo
+#    agotan la memoria con commits grandes.
 npx lint-staged --concurrent false
+
+# 2. Tests unitarios (surefire, *Test.java). Solo si el commit toca codigo o build del
+#    microservicio: un commit de docs no necesita esperar ~45 s. El umbral de cobertura
+#    (./mvnw verify) queda en el pre-push.
+if git diff --cached --name-only | grep -qE '^ms-production-packaging/(src/|pom\.xml)'; then
+  echo "pre-commit: ejecutando tests unitarios..."
+  (cd ms-production-packaging && ./mvnw -q -B test) || {
+    echo "pre-commit: los tests unitarios fallaron; commit cancelado." >&2
+    exit 1
+  }
+else
+  echo "pre-commit: sin cambios en ms-production-packaging; se omiten los tests unitarios."
+fi

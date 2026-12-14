@@ -9,9 +9,10 @@
 name: unit-tests
 
 on:
-  push:
-    branches: ["**"]
+  # Igual que Build: solo en pull requests (y a mano desde la pestana Actions).
   pull_request:
+    branches: ["main", "develop"]
+    types: [opened, synchronize, reopened, review_requested]
   workflow_dispatch:
     inputs:
       mutation:

@@ -1,7 +1,7 @@
 # ms-production-packaging
 
-[![CI](https://github.com/luisstrongest/nur-msproduction-packaging/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/luisstrongest/nur-msproduction-packaging/actions/workflows/ci.yml)
-[![CD](https://github.com/luisstrongest/nur-msproduction-packaging/actions/workflows/cd.yml/badge.svg)](https://github.com/luisstrongest/nur-msproduction-packaging/actions/workflows/cd.yml)
+[![Build](https://github.com/luisstrongest/nur-msproduction-packaging/actions/workflows/build.yml/badge.svg)](https://github.com/luisstrongest/nur-msproduction-packaging/actions/workflows/build.yml)
+[![Release](https://github.com/luisstrongest/nur-msproduction-packaging/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/luisstrongest/nur-msproduction-packaging/actions/workflows/release.yml)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=luisstrongest_nur-msproduction-packaging&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=luisstrongest_nur-msproduction-packaging)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=luisstrongest_nur-msproduction-packaging&metric=coverage)](https://sonarcloud.io/summary/new_code?id=luisstrongest_nur-msproduction-packaging)
 
@@ -548,17 +548,23 @@ Guía completa: [`docs/pruebas-contrato.md`](docs/pruebas-contrato.md).
 
 ## CI/CD
 
-Cada push a `main` recorre el ciclo completo en GitHub Actions, sin pasos manuales:
+`main` y `develop` están protegidas: todo cambio entra por pull request.
 
 ```
-push a main → CI (spotless → tests + JaCoCo → integración → SonarCloud)
-            → CD (docker build → Docker Hub :<sha> → SSH al servidor → deploy.sh → /actuator/info)
+git commit   → pre-commit: Spotless (formato) + tests unitarios
+PR           → Build (spotless → tests + JaCoCo → integración → SonarCloud con cobertura)
+merge a main → Release: job build (compilación + tests + SonarCloud)
+                       → job release (Docker Hub :<sha> → SSH → deploy.sh → /actuator/info
+                                      → monitoreo post-release; logs en vivo con Dozzle)
 ```
 
 | Etapa | Workflow | Detalle |
 | :---- | :------- | :------ |
-| Continuous Integration | [`ci.yml`](.github/workflows/ci.yml) | [`docs/continuous-integration.md`](docs/continuous-integration.md) |
-| Continuous Delivery | [`cd.yml`](.github/workflows/cd.yml) | [`docs/continuous-delivery.md`](docs/continuous-delivery.md) |
+| Continuous Integration | [`build.yml`](.github/workflows/build.yml) | [`docs/continuous-integration.md`](docs/continuous-integration.md) |
+| Release / Continuous Delivery | [`release.yml`](.github/workflows/release.yml) | [`docs/continuous-delivery.md`](docs/continuous-delivery.md) |
+| Monitoreo | Dozzle + [`deploy/monitor.sh`](deploy/monitor.sh) | [`docs/monitoreo.md`](docs/monitoreo.md) |
+
+Entrega del Proyecto Final (requisito → evidencia): [`docs/proyecto-final-cicd.md`](docs/proyecto-final-cicd.md).
 
 La versión desplegada se consulta en `http://<servidor>:8082/actuator/info`: muestra el sha
 del commit y la hora del deploy.
